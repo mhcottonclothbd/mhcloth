@@ -1,7 +1,5 @@
 import { AdminDashboard } from "@/app/admin/components/AdminDashboard";
-import AdminLogin from "@/app/admin/components/AdminLogin";
 import { Metadata } from "next";
-import { cookies } from "next/headers";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard - MHCloth",
@@ -18,16 +16,5 @@ export const revalidate = 0;
  * Renders the complete admin interface with all management features
  */
 export default async function AdminPage() {
-  const cookieStore = await cookies();
-  const adminGate = cookieStore.get("admin_session")?.value === "1";
-  const accessToken = cookieStore.get("sb-access-token")?.value;
-
-  // Allow access if either admin_session or sb-access-token is present
-  if (!adminGate && !accessToken) {
-    return <AdminLogin />;
-  }
-
-  // Proceed based on cookie gate only; API routes/middleware enforce admin for mutations
-
   return <AdminDashboard />;
 }

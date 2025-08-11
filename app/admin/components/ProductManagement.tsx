@@ -1385,32 +1385,7 @@ export function ProductManagement() {
     loadCategoriesData();
   }, []);
 
-  // Ensure admin session cookie exists so API routes allow writes
-  const establishAdminSession = useCallback(async () => {
-    try {
-      const hasAdminCookie = document.cookie
-        .split("; ")
-        .some((c) => c.startsWith("admin_session="));
-      if (!hasAdminCookie) {
-        const token = process.env.NEXT_PUBLIC_ADMIN_SHARED_SECRET || "dev";
-        const res = await fetch("/api/admin/sessions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token }),
-          credentials: "include",
-        });
-        if (!res.ok) {
-          console.warn("Admin session request failed with status:", res.status);
-        }
-      }
-    } catch (e) {
-      console.warn("Failed to initialize admin session:", e);
-    }
-  }, []);
-
-  useEffect(() => {
-    establishAdminSession();
-  }, [establishAdminSession]);
+  // Admin login removed; no session bootstrap needed
 
   /**
    * Filtered products based on search and filter criteria

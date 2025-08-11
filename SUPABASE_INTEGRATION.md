@@ -32,19 +32,19 @@ NEXT_TELEMETRY_DISABLED=1
 
 1. Go to your Supabase project dashboard
 2. Navigate to the SQL Editor
-3. Apply the migration (already automated via MCP): products, product_images, indexes, RLS, and `is_admin()`.
+3. Apply the migration (already automated via MCP): products, product_images, indexes, and RLS. Note: `is_admin()` was removed along with admin login.
 4. Ensure policies match:
 
 ```sql
 -- Products
 CREATE POLICY "Public can read active products" ON public.products FOR SELECT USING (status = 'active');
-CREATE POLICY "Admins can manage products" ON public.products FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+-- Admin login removed; manage products via server-side service role only
 
 -- Product images
 CREATE POLICY "Public can read product images" ON public.product_images FOR SELECT USING (
   EXISTS (SELECT 1 FROM public.products pr WHERE pr.id = product_images.product_id AND pr.status = 'active')
 );
-CREATE POLICY "Admins can manage product images" ON public.product_images FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+-- Admin login removed; manage product images via server-side service role only
 ```
 
 ## Step 4: Configure Storage
@@ -56,7 +56,7 @@ CREATE POLICY "Admins can manage product images" ON public.product_images FOR AL
 
 ```sql
 CREATE POLICY "Public can read product images" ON storage.objects FOR SELECT USING (bucket_id = 'product-images');
-CREATE POLICY "Admins can manage product images" ON storage.objects FOR ALL USING (public.is_admin() AND bucket_id = 'product-images') WITH CHECK (public.is_admin() AND bucket_id = 'product-images');
+-- Writes should be done using service role on the server
 ```
 
 ## Step 5: Install Dependencies
@@ -73,11 +73,7 @@ npm install @supabase/supabase-js zod
 npm run dev
 ```
 
-2. Create a local admin session cookie (dev only):
-
-```bash
-curl -X POST http://localhost:3000/api/admin/sessions -H 'Content-Type: application/json' -d '{"token":"dev"}'
-```
+2. Admin session bootstrap has been removed. Use server-side endpoints only for write operations.
 
 3. Navigate to `/admin/products` to access product management
 4. Try creating a new product with images

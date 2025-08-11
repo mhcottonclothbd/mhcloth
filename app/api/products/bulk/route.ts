@@ -28,11 +28,9 @@ const bulkUpdateSchema = z.object({
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const adminCookie = request.cookies.get('admin_session')?.value
-    const supaToken = request.cookies.get('sb-access-token')?.value
-    if (!adminCookie || !supaToken) {
-      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
-    }
+   if (!supabaseAdmin) {
+     return NextResponse.json({ success: false, error: 'Server misconfigured' }, { status: 500 })
+   }
     const body = await request.json()
 
     // Validate request body

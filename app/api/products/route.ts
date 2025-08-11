@@ -146,7 +146,7 @@ async function uploadImagesToStorage(productId: string, images: File[]): Promise
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const isAdmin = !!request.cookies.get('admin_session')?.value && !!request.cookies.get('sb-access-token')?.value
+    const isAdmin = false
 
     const gender = searchParams.get('gender') as 'mens' | 'womens' | 'kids' | null
     const categorySlug = searchParams.get('category_slug')
@@ -270,14 +270,9 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    // Basic admin gate using secure cookie set by /api/admin/sessions
-    const adminCookie = request.cookies.get('admin_session')?.value
-    const supaToken = request.cookies.get('sb-access-token')?.value
-    if (!adminCookie || !supaToken) {
-      return NextResponse.json(
-        { success: false, error: 'Forbidden' },
-        { status: 403 }
-      )
+    // Admin login removed; allow POST with service role only if configured in supabaseAdmin
+    if (!supabaseAdmin) {
+      return NextResponse.json({ success: false, error: 'Server misconfigured' }, { status: 500 })
     }
     // Check if request is multipart form data
     const contentType = request.headers.get('content-type') || ''

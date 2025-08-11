@@ -245,7 +245,7 @@ This application is fully configured and optimized for deployment on Vercel. Sim
 To access admin product pages locally, create a temporary admin session cookie:
 
 ```bash
-curl -X POST http://localhost:3000/api/admin/sessions \
+<!-- Admin login removed: session bootstrap endpoint deleted -->
   -H 'Content-Type: application/json' \
   -d '{"token":"dev"}'
 ```

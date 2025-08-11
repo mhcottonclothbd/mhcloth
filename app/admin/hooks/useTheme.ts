@@ -18,18 +18,7 @@ export function useTheme() {
     setMounted(true);
   }, []);
 
-  // Basic admin access gate: if no admin cookie, redirect away (production only)
-  useEffect(() => {
-    if (!mounted) return;
-    try {
-      const hasAdminCookie = document.cookie.split('; ').some((c) => c.startsWith('admin_session='));
-      if (!hasAdminCookie) {
-        if (process.env.NODE_ENV === 'production') {
-          window.location.href = '/';
-        }
-      }
-    } catch { }
-  }, [mounted]);
+  // Admin login removed; no client-side admin gate
 
   useEffect(() => {
     if (!mounted) return;
