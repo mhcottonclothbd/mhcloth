@@ -1,3 +1,4 @@
+import { adminGuardMiddleware } from "@/app/middleware-auth";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
@@ -6,6 +7,9 @@ import { NextResponse } from "next/server";
  * Replaces Clerk authentication middleware with basic security
  */
 export function middleware(request: NextRequest) {
+  // Run soft admin guard first
+  const guard = adminGuardMiddleware(request);
+  if ((guard as any)?.headers?.get?.("location")) return guard; // avoid .redirected property in edge runtime
   const response = NextResponse.next();
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');

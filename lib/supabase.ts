@@ -20,7 +20,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
  */
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    persistSession: false, // Since we're not using authentication
+    persistSession: true,
+    autoRefreshToken: true,
   },
 })
 

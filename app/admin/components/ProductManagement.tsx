@@ -1458,8 +1458,7 @@ export function ProductManagement() {
     productData: Partial<Product>
   ): Promise<void> => {
     try {
-      // Ensure admin session exists before attempting write
-      await establishAdminSession();
+      // Ensure authenticated session exists (handled by route guard); no-op here
 
       const formData = new FormData();
 
@@ -1551,14 +1550,9 @@ export function ProductManagement() {
         credentials: "include",
       });
 
-      // If forbidden, try to re-establish admin session and retry once
+      // If forbidden, reject with message; re-auth handled by route guard/login
       if (response.status === 403) {
-        await establishAdminSession();
-        response = await fetch(url, {
-          method,
-          body: formData,
-          credentials: "include",
-        });
+        throw new Error("Forbidden. Please sign in again as admin.");
       }
 
       if (!response.ok) {

@@ -10,6 +10,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 
 type DashboardSection = "overview" | "orders" | "products";
 
@@ -126,9 +127,20 @@ export function Sidebar({
 
       {/* Footer */}
       <div className="p-4 border-t">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <TrendingUp className="w-3 h-3" />
-          <span>System Status: Online</span>
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-3 h-3" />
+            <span>System Status: Online</span>
+          </div>
+          <button
+            className="text-xs underline hover:no-underline"
+            onClick={async () => {
+              await supabase.auth.signOut();
+              if (typeof window !== 'undefined') window.location.href = '/admin/login';
+            }}
+          >
+            Sign out
+          </button>
         </div>
       </div>
     </div>
