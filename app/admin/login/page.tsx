@@ -35,7 +35,9 @@ export default function AdminLoginPage() {
   const [totpCode, setTotpCode] = useState("");
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [factorId, setFactorId] = useState<string | null>(null);
-  const [step, setStep] = useState<"login" | "mfa" | "enroll" | "done">(
+  const [step, setStep] = useState<
+    "login" | "emailOtp" | "mfa" | "enroll" | "done"
+  >(
     "login"
   );
   const [qrSvg, setQrSvg] = useState<string>("");
@@ -67,37 +69,14 @@ export default function AdminLoginPage() {
       });
       if (error) throw error;
 
-      // Check MFA assurance level
-      const { data: aal } =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      const { data: factors } = await supabase.auth.mfa.listFactors();
-      const totp = factors?.totp?.[0];
-      if (aal?.nextLevel === "aal2" && aal.currentLevel !== aal.nextLevel) {
-        // User has factor, require challenge
-        setMfaRequired(true);
-        setStep("mfa");
-        if (totp) {
-          setFactorId(totp.id);
-          const { data: ch } = await supabase.auth.mfa.challenge({
-            factorId: totp.id,
-          });
-          setChallengeId(ch?.id ?? null);
-        }
-        return;
-      }
-      // If no TOTP factor enrolled, force enrollment for admin access
-      if (!totp) {
-        const { data: enrollData, error: enrollErr } =
-          await supabase.auth.mfa.enroll({ factorType: "totp" });
-        if (enrollErr) throw enrollErr;
-        setFactorId(enrollData!.id);
-        setQrSvg(enrollData!.totp.qr_code);
-        setStep("enroll");
-        return;
-      }
-
-      // If aal2 not needed, go to admin
-      router.replace("/admin");
+      // After password sign-in, send email OTP code for second-step verification
+      const { error: otpErr } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin + "/admin/login", shouldCreateUser: false },
+      });
+      if (otpErr) throw otpErr;
+      setStep("emailOtp");
+      return;
     } catch (err: any) {
       setError(err?.message || "Failed to sign in");
     } finally {
@@ -301,11 +280,50 @@ export default function AdminLoginPage() {
                       placeholder="Enter 6-digit code"
                     />
                   </div>
-                  <Button type="submit" variant="secondary" className="w-full" disabled={loading}>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    className="w-full"
+                    disabled={loading}
+                  >
                     Verify email OTP
                   </Button>
                 </form>
               </div>
+            </div>
+          )}
+
+          {step === "emailOtp" && (
+            <div className="space-y-5">
+              <div className="rounded-lg border bg-card p-4">
+                <p className="text-sm">We sent a verification code to</p>
+                <p className="text-sm font-medium">{email}</p>
+              </div>
+              <form onSubmit={handleVerifyEmailOtp} className="space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="emailOtp">Email OTP</Label>
+                  <Input
+                    id="emailOtp"
+                    inputMode="numeric"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    placeholder="Enter 6-digit code"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    Verify and Continue
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleSendEmailOtp}
+                    disabled={loading}
+                  >
+                    Resend
+                  </Button>
+                </div>
+              </form>
             </div>
           )}
 

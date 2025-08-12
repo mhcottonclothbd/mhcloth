@@ -1,13 +1,20 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(_req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
     if (!supabaseAdmin) {
       return NextResponse.json({ success: false, error: "Service key not configured" }, { status: 500 });
     }
     const email = "mhcottonclothbd@gmail.com";
-    const password = process.env.ADMIN_PASSWORD || "ChangeMe_123!";
+    let passwordFromBody: string | undefined;
+    try {
+      const body = await req.json();
+      if (body && typeof body.password === 'string' && body.password.trim().length >= 6) {
+        passwordFromBody = body.password.trim();
+      }
+    } catch {}
+    const password = passwordFromBody || process.env.ADMIN_PASSWORD || "ChangeMe_123!";
 
     const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
     const existing = list?.users?.find((u: any) => u.email?.toLowerCase() === email.toLowerCase());
@@ -16,6 +23,10 @@ export async function POST(_req: NextRequest) {
         email_confirm: true,
         user_metadata: { ...(existing.user_metadata || {}), is_admin: true },
       });
+      // If a password is provided, update it as well
+      if (passwordFromBody) {
+        await supabaseAdmin.auth.admin.updateUserById(existing.id, { password });
+      }
       return NextResponse.json({ success: true, message: "Admin exists and updated." });
     }
 
