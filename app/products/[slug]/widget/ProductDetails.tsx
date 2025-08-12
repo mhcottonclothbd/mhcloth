@@ -7,6 +7,7 @@ import { cn, formatPrice } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Check, ShoppingBag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 interface ProductDetailsProps {
   product: any;
@@ -17,8 +18,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
-  const [justAdded, setJustAdded] = useState(false);
-  const [showCheckout, setShowCheckout] = useState(false);
+  // Removed previous inline/overlay effects; use toast instead
 
   const images: string[] = useMemo(
     () =>
@@ -62,9 +62,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         currency: "BDT",
       });
     } catch {}
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1200);
-    setShowCheckout(true);
+    toast.success("Added to bag", { description: product?.name });
   };
 
   useEffect(() => {
@@ -233,18 +231,12 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             onClick={handleAddToCart}
             disabled={!hasStock}
             className={cn(
-              "flex-1 sm:flex-none sm:min-w-[200px] inline-flex items-center justify-center gap-2",
-              justAdded && "animate-pulse"
+              "flex-1 sm:flex-none sm:min-w-[200px] inline-flex items-center justify-center gap-2"
             )}
           >
             <ShoppingBag className="w-5 h-5" />
             {hasStock ? "Add to Bag" : "Out of Stock"}
           </Button>
-          {justAdded && (
-            <span className="inline-flex items-center text-green-600 text-sm">
-              <Check className="w-4 h-4 mr-1" /> Added
-            </span>
-          )}
         </div>
         <div className="text-sm text-gray-600">
           {(product?.stock_quantity ?? product?.stock ?? 0) > 0
@@ -283,44 +275,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         </CardContent>
       </Card>
 
-      {/* Checkout popup */}
-      {showCheckout && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setShowCheckout(false)}
-          />
-          <motion.div
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
-            className="relative z-10 w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-5"
-          >
-            <div className="text-center space-y-3">
-              <div className="mx-auto w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center">
-                <Check className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-semibold">Added to bag</h3>
-              <p className="text-sm text-gray-600">{product?.name}</p>
-              <div className="flex gap-3 pt-2">
-                <Button
-                  className="flex-1"
-                  onClick={() => (window.location.href = "/checkout")}
-                >
-                  Checkout
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setShowCheckout(false)}
-                >
-                  Continue shopping
-                </Button>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      )}
+      {/* Removed old checkout popup overlay in favor of non-intrusive toast */}
     </div>
   );
 }

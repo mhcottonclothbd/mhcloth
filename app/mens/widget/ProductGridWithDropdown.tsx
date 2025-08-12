@@ -1,5 +1,6 @@
 "use client";
 
+import AddedToBagModal from "@/components/AddedToBagModal";
 import { CategoryItem } from "@/data/categories";
 import { useCart } from "@/lib/cart-context";
 import { handleApiError, isApiError, productApi } from "@/lib/services/api";
@@ -38,6 +39,8 @@ export default function ProductGridWithDropdown({
   const [isLoading, setIsLoading] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [lastAddedName, setLastAddedName] = useState<string | undefined>();
 
   // Show only the requested Men's categories and skip ones without icons
   const allowedMensSlugs = useMemo(
@@ -178,6 +181,8 @@ export default function ProductGridWithDropdown({
         selectedSize: undefined,
         selectedColor: undefined,
       });
+      setLastAddedName(product.name);
+      setModalOpen(true);
     }
   };
 
@@ -364,6 +369,14 @@ export default function ProductGridWithDropdown({
             </button>
           </div>
         )}
+      <AddedToBagModal
+        open={modalOpen}
+        productName={lastAddedName}
+        onClose={() => setModalOpen(false)}
+        onCheckout={() => {
+          window.location.href = "/checkout";
+        }}
+      />
     </div>
   );
 }

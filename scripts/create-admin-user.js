@@ -12,7 +12,10 @@ async function main() {
     throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in env')
   }
   const adminEmail = process.env.ADMIN_EMAIL || 'mhcottonclothbd@gmail.com'
-  const adminPassword = process.env.ADMIN_PASSWORD || 'ChangeMe_123!'
+  const adminPassword = process.env.ADMIN_PASSWORD
+  if (!adminPassword) {
+    throw new Error('Missing ADMIN_PASSWORD. Provide ADMIN_PASSWORD env to set/reset the admin password.')
+  }
 
   const admin = createClient(supabaseUrl, serviceKey)
 

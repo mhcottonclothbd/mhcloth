@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   Check
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Product } from '@/types'
 import Button from '@/components/Button'
 import { Card, CardContent } from '@/components/Card'
@@ -31,7 +32,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
   const [quantity, setQuantity] = useState(1)
   const [selectedSize, setSelectedSize] = useState('')
   const [selectedColor, setSelectedColor] = useState('')
-  const [isAddedToCart, setIsAddedToCart] = useState(false)
+  // Remove sticky added UI state; prefer toast
   
   const { addItem } = useCart()
   
@@ -60,9 +61,8 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
       selectedColor: selectedColor || undefined
     })
     
-    // Show success feedback
-    setIsAddedToCart(true)
-    setTimeout(() => setIsAddedToCart(false), 2000)
+    // Show success feedback as toast
+    toast.success('Added to bag', { description: product.name })
   }
   
 
@@ -248,26 +248,14 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           <div className="flex">
             <Button
               onClick={handleAddToCart}
-              disabled={!product.stock || product.stock === 0 || isAddedToCart}
+              disabled={!product.stock || product.stock === 0}
               className={cn(
-                "flex-1 text-white transition-all duration-200",
-                isAddedToCart 
-                  ? "bg-green-600 hover:bg-green-700" 
-                  : "bg-black hover:bg-gray-800"
+                "flex-1 text-white transition-all duration-200 bg-black hover:bg-gray-800"
               )}
               size="lg"
             >
-              {isAddedToCart ? (
-                <>
-                  <Check className="w-5 h-5 mr-2" />
-                  Added to Cart!
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="w-5 h-5 mr-2" />
-                  {product.stock && product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
-                </>
-              )}
+              <ShoppingCart className="w-5 h-5 mr-2" />
+              {product.stock && product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
             </Button>
           </div>
         </motion.div>

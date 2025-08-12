@@ -178,16 +178,6 @@ export default function ProductGrid({ searchParams, category, title }: ProductGr
                 
                 {/* Hover Actions */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
-                  <Link href={`/products/${(product as any).slug || product.id}`}>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="bg-white/90 hover:bg-white text-gray-900"
-                    >
-                      <Eye className="w-4 h-4 mr-1" />
-                      View
-                    </Button>
-                  </Link>
                   <Button
                     variant="primary"
                     size="sm"
@@ -205,9 +195,7 @@ export default function ProductGrid({ searchParams, category, title }: ProductGr
                 <h3 className="font-semibold text-gray-900 mb-1 group-hover:text-blue-600 transition-colors">
                   {product.name}
                 </h3>
-                <p className="text-sm text-gray-600 mb-2 line-clamp-2">
-                  {product.description}
-                </p>
+                {/* Removed description */}
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-gray-900">
                     {formatPrice(product.price)}

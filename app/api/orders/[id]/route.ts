@@ -1,17 +1,26 @@
+import { getOrderById, updateOrderStatus, updatePaymentStatus } from '@/lib/services/supabase-api'
 import { NextRequest, NextResponse } from 'next/server'
-import { getOrderById, updateOrderStatus } from '@/lib/services/supabase-api'
 import { z } from 'zod'
-import type { Order } from '@/types'
 
 /**
  * Individual Order API Routes
  * Handles operations for specific orders
  */
 
-// Validation schema for order status updates
-const updateOrderStatusSchema = z.object({
-  status: z.enum(['pending', 'processing', 'shipped', 'delivered', 'cancelled']),
-})
+// Validation schema for order updates (status and/or payment_status)
+const updateOrderPatchSchema = z
+  .object({
+    status: z
+      .enum(['pending', 'processing', 'shipped', 'delivered', 'cancelled'])
+      .optional(),
+    payment_status: z
+      .enum(['pending', 'paid', 'failed', 'refunded'])
+      .optional(),
+  })
+  .refine((data) => data.status !== undefined || data.payment_status !== undefined, {
+    message: 'At least one of status or payment_status must be provided',
+    path: ['status'],
+  })
 
 /**
  * GET /api/orders/[id]
@@ -85,8 +94,8 @@ export async function PATCH(
 
     const body = await request.json()
     
-    // Validate request body
-    const { status } = updateOrderStatusSchema.parse(body)
+    // Validate request body (can include status and/or payment_status)
+    const { status, payment_status } = updateOrderPatchSchema.parse(body)
     
     // Check if order exists
     const existingOrder = await getOrderById(id)
@@ -100,13 +109,24 @@ export async function PATCH(
       )
     }
     
-    // Update order status
-    const updatedOrder = await updateOrderStatus(id, status)
+    // Update fields
+    let updatedOrder = existingOrder
+    if (status) {
+      updatedOrder = await updateOrderStatus(id, status)
+    }
+    if (payment_status) {
+      updatedOrder = await updatePaymentStatus(id, payment_status)
+    }
     
     return NextResponse.json({
       success: true,
       data: updatedOrder,
-      message: `Order status updated to ${status}`,
+      message:
+        status && payment_status
+          ? `Order updated: status -> ${status}, payment -> ${payment_status}`
+          : status
+          ? `Order status updated to ${status}`
+          : `Payment status updated to ${payment_status}`,
     })
   } catch (error) {
     console.error('Error in PATCH /api/orders/[id]:', error)

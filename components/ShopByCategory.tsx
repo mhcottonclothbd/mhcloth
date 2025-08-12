@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { CategoryItem } from '@/data/categories'
@@ -376,8 +376,7 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
   // Use image_url from Product type, fallback to image if available
   const productImage = product.image_url || (product as any).image || '/placeholder-image.jpg'
   const isInStock = product.stock && product.stock > 0
-  const productRating = (product as any).rating || 4.5
-  const productReviews = (product as any).reviews || 0
+  // Removed rating/reviews per requirements
 
   return (
     <Link href={`/products/${(product as any).slug || product.id}`}>
@@ -423,23 +422,7 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
               {product.name}
             </h3>
             
-            {/* Rating */}
-            <div className="flex items-center gap-1 mt-1">
-              <div className="flex items-center">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={cn(
-                      "w-3 h-3",
-                      i < Math.floor(productRating)
-                        ? "text-yellow-400 fill-current"
-                        : "text-gray-300"
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="text-xs text-gray-500">({productReviews})</span>
-            </div>
+            {/* Removed rating */}
           </div>
 
           {/* Price */}

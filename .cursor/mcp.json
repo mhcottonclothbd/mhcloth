@@ -6,13 +6,13 @@
         "-y",
         "@supabase/mcp-server-supabase@latest",
         "--project-ref",
-        "${SUPABASE_PROJECT_REF}",
+        "zziwsyhoxfutetnrfnwu",
         "--access-token",
-        "${SUPABASE_ACCESS_TOKEN}"
+        "sbp_ad68ff4537e5ebc0b4d3d454cfab7efe6075194d"
       ],
       "env": {
-        "SUPABASE_PROJECT_REF": "${SUPABASE_PROJECT_REF}",
-        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
+        "SUPABASE_PROJECT_REF": "zziwsyhoxfutetnrfnwu",
+        "SUPABASE_ACCESS_TOKEN": "sbp_ad68ff4537e5ebc0b4d3d454cfab7efe6075194d"
       }
     }
   }

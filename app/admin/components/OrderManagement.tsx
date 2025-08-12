@@ -586,6 +586,43 @@ export function OrderManagement() {
   };
 
   /**
+   * Updates the payment status of a single order
+   * @param orderId - The ID of the order to update
+   * @param newStatus - The new payment status to set
+   */
+  const handleUpdatePaymentStatus = async (
+    orderId: string,
+    newStatus: "pending" | "paid" | "failed" | "refunded"
+  ) => {
+    try {
+      const response = await fetch(`/api/orders/${orderId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ payment_status: newStatus }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update payment status");
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        await fetchOrders();
+        if (selectedOrder && selectedOrder.id === orderId) {
+          setSelectedOrder({ ...selectedOrder, payment_status: newStatus });
+        }
+      } else {
+        throw new Error(data.error || "Failed to update payment status");
+      }
+    } catch (error) {
+      console.error("Error updating payment status:", error);
+      alert("Failed to update payment status. Please try again.");
+    }
+  };
+
+  /**
    * Updates the status of multiple selected orders
    * @param newStatus - The new status to set for all selected orders
    */
@@ -625,6 +662,40 @@ export function OrderManagement() {
       );
     } catch (error) {
       console.error("Error bulk updating order status:", error);
+      alert("Failed to update some orders. Please try again.");
+    }
+  };
+
+  /**
+   * Bulk update payment status for selected orders
+   */
+  const handleBulkUpdatePaymentStatus = async (
+    newStatus: "pending" | "paid" | "failed" | "refunded"
+  ) => {
+    if (selectedOrders.length === 0) {
+      alert("Please select orders to update.");
+      return;
+    }
+    try {
+      const updatePromises = selectedOrders.map((orderId) =>
+        fetch(`/api/orders/${orderId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ payment_status: newStatus }),
+        })
+      );
+      const responses = await Promise.all(updatePromises);
+      const failed = responses.filter((r) => !r.ok);
+      if (failed.length > 0) {
+        throw new Error(`Failed to update ${failed.length} orders`);
+      }
+      await fetchOrders();
+      setSelectedOrders([]);
+      alert(
+        `Successfully updated ${selectedOrders.length} orders payment to ${newStatus}.`
+      );
+    } catch (error) {
+      console.error("Error bulk updating payment status:", error);
       alert("Failed to update some orders. Please try again.");
     }
   };
@@ -741,7 +812,7 @@ export function OrderManagement() {
               <p className="text-sm text-muted-foreground">
                 {selectedOrders.length} order(s) selected
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <Select
                   onValueChange={(value) =>
                     handleBulkUpdateStatus(
@@ -763,6 +834,23 @@ export function OrderManagement() {
                     <SelectItem value="shipped">Shipped</SelectItem>
                     <SelectItem value="delivered">Delivered</SelectItem>
                     <SelectItem value="cancelled">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select
+                  onValueChange={(value) =>
+                    handleBulkUpdatePaymentStatus(
+                      value as "pending" | "paid" | "failed" | "refunded"
+                    )
+                  }
+                >
+                  <SelectTrigger className="w-44">
+                    <SelectValue placeholder="Update Payment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="paid">Paid</SelectItem>
+                    <SelectItem value="failed">Failed</SelectItem>
+                    <SelectItem value="refunded">Refunded</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button variant="outline" size="sm">
@@ -831,7 +919,7 @@ export function OrderManagement() {
                   <TableHead>Payment</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead className="w-48">Actions</TableHead>
+                  <TableHead className="w-72">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -892,7 +980,7 @@ export function OrderManagement() {
                       </p>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <Select
                           onValueChange={(value) =>
                             handleUpdateOrderStatus(
@@ -917,6 +1005,28 @@ export function OrderManagement() {
                             <SelectItem value="shipped">Shipped</SelectItem>
                             <SelectItem value="delivered">Delivered</SelectItem>
                             <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Select
+                          onValueChange={(value) =>
+                            handleUpdatePaymentStatus(
+                              order.id,
+                              value as
+                                | "pending"
+                                | "paid"
+                                | "failed"
+                                | "refunded"
+                            )
+                          }
+                        >
+                          <SelectTrigger className="w-36">
+                            <SelectValue placeholder="Payment" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="paid">Paid</SelectItem>
+                            <SelectItem value="failed">Failed</SelectItem>
+                            <SelectItem value="refunded">Refunded</SelectItem>
                           </SelectContent>
                         </Select>
                         <Button

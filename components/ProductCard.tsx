@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+// toast handled by parent grid/category components to open checkout modal
 
 export interface Product {
   id: string;
@@ -160,34 +161,21 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Product Info */}
+          {/* Product Info: name and price only */}
           <div className="p-4">
-            <Link href={detailsPath} className="block">
-              <h3 className="font-semibold text-gray-900 mb-2 line-clamp-1 hover:text-blue-600 transition-colors">
-                {product.name}
-              </h3>
-            </Link>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-lg text-gray-900">
-                  {(() => {
-                    const priceNum = Number(product.price ?? 0);
-                    const formatted = new Intl.NumberFormat("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }).format(priceNum);
-                    return `৳${formatted}`;
-                  })()}
-                </span>
-              </div>
-
-              {product.stock_quantity <= 5 && product.stock_quantity > 0 && (
-                <Badge variant="outline" className="text-xs text-orange-600">
-                  Only {product.stock_quantity} left
-                </Badge>
-              )}
-            </div>
+            <h3 className="font-semibold text-gray-900 mb-1 line-clamp-1">
+              {product.name}
+            </h3>
+            <span className="font-bold text-lg text-gray-900">
+              {(() => {
+                const priceNum = Number(product.price ?? 0);
+                const formatted = new Intl.NumberFormat("en-US", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                }).format(priceNum);
+                return `৳${formatted}`;
+              })()}
+            </span>
           </div>
         </CardContent>
       </Card>

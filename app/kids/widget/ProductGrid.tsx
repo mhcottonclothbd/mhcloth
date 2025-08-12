@@ -6,9 +6,8 @@ import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { Product } from "@/types";
 import { motion } from "framer-motion";
-import { Baby, Eye, Gamepad2, ShoppingCart, Smile, Star } from "lucide-react";
+import { Baby, Gamepad2, ShoppingCart, Smile, Star } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 interface ProductGridProps {
@@ -221,16 +220,6 @@ export default function ProductGrid({
 
                 {/* Hover Actions */}
                 <div className="absolute inset-0 bg-gradient-to-t from-purple-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
-                  <Link href={`/products/${(product as any).slug || product.id}`}>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="bg-white/90 hover:bg-white text-gray-900"
-                    >
-                      <Eye className="w-4 h-4 mr-1" />
-                      View
-                    </Button>
-                  </Link>
                   <Button
                     variant="primary"
                     size="sm"

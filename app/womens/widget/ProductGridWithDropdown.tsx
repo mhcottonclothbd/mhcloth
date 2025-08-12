@@ -1,11 +1,12 @@
 "use client";
 
+import AddedToBagModal from "@/components/AddedToBagModal";
 import { CategoryItem } from "@/data/categories";
 import { useCart } from "@/lib/cart-context";
 import { cn, formatPrice } from "@/lib/utils";
 import { Product } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -37,6 +38,8 @@ export default function ProductGridWithDropdown({
   );
   const [isLoading, setIsLoading] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [lastAddedName, setLastAddedName] = useState<string | undefined>();
 
   // Only include the requested Women's categories and skip missing icons
   const allowedWomensSlugs = useMemo(
@@ -178,6 +181,8 @@ export default function ProductGridWithDropdown({
         selectedSize: undefined,
         selectedColor: undefined,
       });
+      setLastAddedName(product.name);
+      setModalOpen(true);
     }
   };
 
@@ -364,6 +369,14 @@ export default function ProductGridWithDropdown({
             </button>
           </div>
         )}
+      <AddedToBagModal
+        open={modalOpen}
+        productName={lastAddedName}
+        onClose={() => setModalOpen(false)}
+        onCheckout={() => {
+          window.location.href = "/checkout";
+        }}
+      />
     </div>
   );
 }
@@ -529,24 +542,7 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
               <h3 className="font-semibold text-gray-900 text-lg mb-2 group-hover:text-pink-600 transition-colors duration-200">
                 {product.name}
               </h3>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={cn(
-                        "w-4 h-4",
-                        i < 4 // Default 4-star rating
-                          ? "text-yellow-400 fill-current"
-                          : "text-gray-300"
-                      )}
-                    />
-                  ))}
-                </div>
-                <span className="text-sm text-gray-500">
-                  (12) {/* Default review count */}
-                </span>
-              </div>
+              {/* Removed rating and review count */}
               <div className="flex items-center gap-3 mb-4">
                 <span className="text-2xl font-bold text-gray-900">
                   {formatPrice(product.price)}
@@ -630,24 +626,7 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
             {product.name}
           </h3>
 
-          {/* Rating */}
-          <div className="flex items-center gap-2 mb-3">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={cn(
-                    "w-4 h-4",
-                    i < 4 // Default 4-star rating
-                      ? "text-yellow-400 fill-current"
-                      : "text-gray-300"
-                  )}
-                />
-              ))}
-            </div>
-            <span className="text-sm text-gray-500">(12)</span>{" "}
-            {/* Default review count */}
-          </div>
+          {/* Removed rating stars and review count */}
 
           {/* Price */}
           <div className="flex items-center gap-3 mb-6">

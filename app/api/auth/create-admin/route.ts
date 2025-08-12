@@ -6,8 +6,9 @@ export async function POST(req: NextRequest) {
     if (!supabaseAdmin) {
       return NextResponse.json({ success: false, error: "Service key not configured" }, { status: 500 });
     }
-    const email = "mhcottonclothbd@gmail.com";
-    let passwordFromBody: string | undefined;
+    const { email: bodyEmail, password: bodyPassword } = await req.json().catch(() => ({} as any));
+    const email = (typeof bodyEmail === 'string' && bodyEmail.includes('@')) ? bodyEmail : process.env.ADMIN_EMAIL || "mhcottonclothbd@gmail.com";
+    let passwordFromBody: string | undefined = typeof bodyPassword === 'string' ? bodyPassword : undefined;
     try {
       const body = await req.json();
       if (body && typeof body.password === 'string' && body.password.trim().length >= 6) {

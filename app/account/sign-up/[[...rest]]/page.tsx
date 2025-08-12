@@ -1,4 +1,10 @@
-import { ArrowLeft, ShoppingBag, Package, CreditCard, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  CreditCard,
+  Package,
+  ShoppingBag,
+  Truck,
+} from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 
@@ -37,7 +43,8 @@ export default function GuestShoppingPage() {
               Shop as Guest
             </h1>
             <p className="text-gray-600">
-              No account needed! Shop easily and track your orders with just an email.
+              No account needed! Shop easily and track your orders with just an
+              email.
             </p>
           </div>
 
@@ -48,7 +55,9 @@ export default function GuestShoppingPage() {
                 <ShoppingBag className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Easy Shopping</h3>
+                <h3 className="font-semibold text-gray-900 mb-1">
+                  Easy Shopping
+                </h3>
                 <p className="text-gray-600 text-sm">
                   Browse and add items to your cart without creating an account.
                 </p>
@@ -60,9 +69,12 @@ export default function GuestShoppingPage() {
                 <CreditCard className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Quick Checkout</h3>
+                <h3 className="font-semibold text-gray-900 mb-1">
+                  Quick Checkout
+                </h3>
                 <p className="text-gray-600 text-sm">
-                  Simple checkout process with just your shipping and payment details.
+                  Simple checkout process with just your shipping and payment
+                  details.
                 </p>
               </div>
             </div>
@@ -72,7 +84,9 @@ export default function GuestShoppingPage() {
                 <Package className="w-6 h-6 text-purple-600" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Order Tracking</h3>
+                <h3 className="font-semibold text-gray-900 mb-1">
+                  Order Tracking
+                </h3>
                 <p className="text-gray-600 text-sm">
                   Get a unique order number to track your purchase via email.
                 </p>
@@ -84,9 +98,12 @@ export default function GuestShoppingPage() {
                 <Truck className="w-6 h-6 text-orange-600" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Fast Delivery</h3>
+                <h3 className="font-semibold text-gray-900 mb-1">
+                  Fast Delivery
+                </h3>
                 <p className="text-gray-600 text-sm">
-                  Same great shipping options and delivery times for all customers.
+                  Same great shipping options and delivery times for all
+                  customers.
                 </p>
               </div>
             </div>
@@ -101,7 +118,11 @@ export default function GuestShoppingPage() {
               Start Shopping
             </Link>
             <p className="text-sm text-gray-500">
-              Questions? <Link href="/contact" className="text-blue-600 hover:underline">Contact us</Link> for help.
+              Questions?{" "}
+              <Link href="/contact" className="text-blue-600 hover:underline">
+                Contact us
+              </Link>{" "}
+              for help.
             </p>
           </div>
         </div>

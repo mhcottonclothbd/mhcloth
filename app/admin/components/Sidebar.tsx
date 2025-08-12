@@ -10,7 +10,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { useCallback } from "react";
 
 type DashboardSection = "overview" | "orders" | "products";
 
@@ -67,6 +67,13 @@ export function Sidebar({
     onSectionChange(section);
     onClose?.();
   };
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } catch {}
+    if (typeof window !== "undefined") window.location.href = "/admin/login";
+  }, []);
 
   return (
     <div className="flex flex-col h-full bg-card">
@@ -134,10 +141,7 @@ export function Sidebar({
           </div>
           <button
             className="text-xs underline hover:no-underline"
-            onClick={async () => {
-              await supabase.auth.signOut();
-              if (typeof window !== 'undefined') window.location.href = '/admin/login';
-            }}
+            onClick={handleLogout}
           >
             Sign out
           </button>

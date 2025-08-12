@@ -62,7 +62,9 @@
     "woff",
     "woff2",
     "womens",
-    "Womens"
+    "Womens",
+    "sonner",
+    "nosniff"
   ],
   "flagWords": [],
   "ignorePaths": [

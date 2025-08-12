@@ -415,6 +415,44 @@ export async function updateOrderStatus(id: string, status: Order['status']): Pr
   }
 }
 
+/**
+ * Update order payment status (Admin only)
+ * @param id - Order ID
+ * @param paymentStatus - New payment status
+ * @returns Promise<Order>
+ */
+export async function updatePaymentStatus(
+  id: string,
+  paymentStatus: Order['payment_status']
+): Promise<Order> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    const { error } = await supabaseAdmin
+      .from('orders')
+      .update({ payment_status: paymentStatus })
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (error) {
+      throw new Error(`Failed to update payment status: ${error.message}`)
+    }
+
+    const completeOrder = await getOrderById(id)
+    if (!completeOrder) {
+      throw new Error('Failed to fetch updated order')
+    }
+
+    return completeOrder
+  } catch (error) {
+    console.error('Error in updatePaymentStatus:', error)
+    throw error
+  }
+}
+
 // ============================================================================
 // CATEGORY OPERATIONS
 // ============================================================================

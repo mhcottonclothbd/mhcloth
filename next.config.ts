@@ -1,3 +1,4 @@
+/* cSpell:ignore mhsecuredashbordadmin */
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -28,6 +29,23 @@ const nextConfig: NextConfig = {
         pathname: '/storage/v1/object/public/**',
       },
     ],
+  },
+  async rewrites() {
+    return [
+      // Human-friendly admin path rewrites to underlying /admin routes
+      { source: "/mhsecuredashbordadmin", destination: "/admin" },
+      { source: "/mhsecuredashbordadmin/:path*", destination: "/admin/:path*" },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/_next/static/chunks/webpack.js",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+    ];
   },
 };
 

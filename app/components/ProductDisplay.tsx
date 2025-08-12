@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { productApi, categoryApi } from "@/lib/services/api";
+import { categoryApi, productApi } from "@/lib/services/api";
 import type { Product } from "@/types";
 import {
   Filter,
@@ -21,7 +20,6 @@ import {
   Loader2,
   Search,
   ShoppingCart,
-  Star,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -73,11 +71,12 @@ export function ProductDisplay({
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await productApi.getProducts({ limit: 48, sort: 'newest' });
+      const res = await productApi.getProducts({ limit: 48, sort: "newest" });
       const rows = Array.isArray((res as any)?.data) ? (res as any).data : [];
       const transformed = rows.map((product: any) => ({
         ...product,
-        images: product.image_urls || (product.image_url ? [product.image_url] : []),
+        images:
+          product.image_urls || (product.image_url ? [product.image_url] : []),
         status: product.status || "active",
       })) as Product[];
       setProducts(transformed);
@@ -96,9 +95,9 @@ export function ProductDisplay({
   const fetchCategories = useCallback(async () => {
     try {
       const [mens, womens, kids] = await Promise.all([
-        categoryApi.getCategories({ gender: 'mens' }),
-        categoryApi.getCategories({ gender: 'womens' }),
-        categoryApi.getCategories({ gender: 'kids' }),
+        categoryApi.getCategories({ gender: "mens" }),
+        categoryApi.getCategories({ gender: "womens" }),
+        categoryApi.getCategories({ gender: "kids" }),
       ]);
       const toRow = (r: any) => (Array.isArray(r?.data) ? r.data : []) as any[];
       const all = [...toRow(mens), ...toRow(womens), ...toRow(kids)];
@@ -416,7 +415,9 @@ export function ProductDisplay({
                 className="group overflow-hidden hover:shadow-lg transition-shadow"
               >
                 <div className="relative aspect-square overflow-hidden bg-muted">
-                  {product.images && product.images[0] && typeof product.images[0] === 'string' ? (
+                  {product.images &&
+                  product.images[0] &&
+                  typeof product.images[0] === "string" ? (
                     <Image
                       src={product.images[0]}
                       alt={product.name}
@@ -430,19 +431,7 @@ export function ProductDisplay({
                   )}
 
                   {/* Badges */}
-                  <div className="absolute top-2 left-2 flex flex-col gap-1">
-                    {product.is_featured && (
-                      <Badge className="bg-yellow-500 text-yellow-900">
-                        <Star className="h-3 w-3 mr-1" />
-                        Featured
-                      </Badge>
-                    )}
-                    {pricing.discount > 0 && (
-                      <Badge className="bg-red-500 text-white">
-                        -{pricing.discount}%
-                      </Badge>
-                    )}
-                  </div>
+                  <div className="absolute top-2 left-2 flex flex-col gap-1"></div>
 
                   {/* Wishlist Button */}
                   <Button
@@ -477,42 +466,18 @@ export function ProductDisplay({
 
                 <CardContent className="p-4">
                   <div className="space-y-2">
-                    <div className="flex items-start justify-between">
-                      <h3 className="font-medium text-sm leading-tight line-clamp-2">
-                        {product.name}
-                      </h3>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {product.description}
-                    </p>
-
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-lg">
-                            ${pricing.current?.toFixed(2)}
-                          </span>
-                          {pricing.original && (
-                            <span className="text-sm text-muted-foreground line-through">
-                              ${pricing.original.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-                        {product.brand && (
-                          <p className="text-xs text-muted-foreground">
-                            {product.brand}
-                          </p>
-                        )}
-                      </div>
-
-                      {product.stock_quantity !== undefined &&
-                        product.stock_quantity <= 5 &&
-                        product.stock_quantity > 0 && (
-                          <Badge variant="outline" className="text-xs">
-                            Only {product.stock_quantity} left
-                          </Badge>
-                        )}
+                    <h3 className="font-medium text-sm leading-tight line-clamp-1">
+                      {product.name}
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-lg">
+                        ${pricing.current?.toFixed(2)}
+                      </span>
+                      {pricing.original && (
+                        <span className="text-sm text-muted-foreground line-through">
+                          ${pricing.original.toFixed(2)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -529,7 +494,9 @@ export function ProductDisplay({
                 <CardContent className="p-4">
                   <div className="flex gap-4">
                     <div className="w-24 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                      {product.images && product.images[0] && typeof product.images[0] === 'string' ? (
+                      {product.images &&
+                      product.images[0] &&
+                      typeof product.images[0] === "string" ? (
                         <Image
                           src={product.images[0]}
                           alt={product.name}
@@ -545,56 +512,20 @@ export function ProductDisplay({
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <h3 className="font-medium text-lg">
-                            {product.name}
-                          </h3>
-                          {product.brand && (
-                            <p className="text-sm text-muted-foreground">
-                              {product.brand}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {product.is_featured && (
-                            <Badge className="bg-yellow-500 text-yellow-900">
-                              <Star className="h-3 w-3 mr-1" />
-                              Featured
-                            </Badge>
-                          )}
-                          {pricing.discount > 0 && (
-                            <Badge className="bg-red-500 text-white">
-                              -{pricing.discount}%
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                        {product.description}
-                      </p>
+                      <h3 className="font-medium text-lg mb-2">
+                        {product.name}
+                      </h3>
 
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-xl">
-                              ${pricing.current?.toFixed(2)}
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-xl">
+                            ${pricing.current?.toFixed(2)}
+                          </span>
+                          {pricing.original && (
+                            <span className="text-sm text-muted-foreground line-through">
+                              ${pricing.original.toFixed(2)}
                             </span>
-                            {pricing.original && (
-                              <span className="text-sm text-muted-foreground line-through">
-                                ${pricing.original.toFixed(2)}
-                              </span>
-                            )}
-                          </div>
-
-                          {product.stock_quantity !== undefined &&
-                            product.stock_quantity <= 5 &&
-                            product.stock_quantity > 0 && (
-                              <Badge variant="outline">
-                                Only {product.stock_quantity} left
-                              </Badge>
-                            )}
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -615,11 +546,7 @@ export function ProductDisplay({
                             <ShoppingCart className="h-4 w-4 mr-2" />
                             Add to Cart
                           </Button>
-                          <Button asChild size="sm">
-                            <Link href={`/products/${product.id}`}>
-                              View Details
-                            </Link>
-                          </Button>
+                          {/* Removed View Details button */}
                         </div>
                       </div>
                     </div>

@@ -1,10 +1,11 @@
+import { ChunkReload } from "@/components/ChunkReload";
 import ConditionalChrome from "@/components/ConditionalChrome";
+import MetaPixel from "@/components/MetaPixel";
 import { CartProvider } from "@/lib/cart-context";
 import type { Metadata } from "next";
 import { Crimson_Pro, Geist, Geist_Mono, Michroma } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
-import MetaPixel from "@/components/MetaPixel";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,6 +45,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${crimsonPro.variable} ${michroma.variable} antialiased min-h-screen flex flex-col`}
       >
         <CartProvider>
+          <ChunkReload />
           <MetaPixel />
           <ConditionalChrome>{children}</ConditionalChrome>
           <Toaster position="top-right" richColors />
