@@ -1,24 +1,23 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { 
-  ShoppingCart, 
-  Minus, 
-  Plus, 
-  Shield, 
-  Truck, 
-  RotateCcw,
-  ChevronLeft,
-  Check
-} from 'lucide-react'
-import { toast } from 'sonner'
-import { Product } from '@/types'
 import Button from '@/components/Button'
 import { Card, CardContent } from '@/components/Card'
-import { formatPrice, cn } from '@/lib/utils'
 import { useCart } from '@/lib/cart-context'
+import { cn, formatPrice } from '@/lib/utils'
+import { Product } from '@/types'
+import { motion } from 'framer-motion'
+import {
+  ChevronLeft,
+  Minus,
+  Plus,
+  RotateCcw,
+  Shield,
+  ShoppingCart,
+  Truck
+} from 'lucide-react'
+import Link from 'next/link'
+import { useState } from 'react'
+import { toast } from 'sonner'
 
 interface ProductDetailsProps {
   product: Product

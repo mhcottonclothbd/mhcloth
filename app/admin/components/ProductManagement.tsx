@@ -431,6 +431,7 @@ function ProductForm({
 
   // State for managing active tab and hiding details
   const [activeTab, setActiveTab] = useState("details");
+  const [activeSizeCategory, setActiveSizeCategory] = useState("standard");
 
   // Available categories and subcategories based on main category
   const [availableCategories, setAvailableCategories] = useState<
@@ -767,7 +768,7 @@ function ProductForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {product ? "Edit Product" : "Add New Product"}
@@ -783,7 +784,7 @@ function ProductForm({
           {!shouldHideDetails && (
             <div className="space-y-6">
               {/* Basic Information */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Product Name *</Label>
                   <Input
@@ -801,7 +802,7 @@ function ProductForm({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="sku">SKU</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <Input
                       id="sku"
                       value={formData.sku || ""}
@@ -864,7 +865,7 @@ function ProductForm({
               </div>
 
               {/* Category and Brand Section */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="category">Category *</Label>
                   <Select
@@ -888,35 +889,6 @@ function ProductForm({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="subcategory">Subcategory</Label>
-                  <Select
-                    value={formData.subcategory_id || ""}
-                    onValueChange={(value) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        subcategory_id: value,
-                      }))
-                    }
-                    disabled={!formData.category}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select subcategory" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableCategories.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {errors.subcategory_id && (
-                    <p className="text-sm text-red-600">
-                      {errors.subcategory_id}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
                   <Label htmlFor="brand">Brand</Label>
                   <Input
                     id="brand"
@@ -930,6 +902,37 @@ function ProductForm({
                     placeholder="Brand name"
                   />
                 </div>
+              </div>
+
+              {/* Subcategory Section - Full Width */}
+              <div className="space-y-2">
+                <Label htmlFor="subcategory">Subcategory</Label>
+                <Select
+                  value={formData.subcategory_id || ""}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      subcategory_id: value,
+                    }))
+                  }
+                  disabled={!formData.category}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select subcategory" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableCategories.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.subcategory_id && (
+                  <p className="text-sm text-red-600">
+                    {errors.subcategory_id}
+                  </p>
+                )}
               </div>
 
               {/* Status and Price Section */}
@@ -975,7 +978,7 @@ function ProductForm({
               </div>
 
               {/* Feature Toggles */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+              <div className="flex flex-col gap-4">
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="featured"
@@ -1014,20 +1017,20 @@ function ProductForm({
 
           {/* Tabs Section */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-6">
-            <TabsList className="grid grid-cols-2 sm:grid-cols-5 mb-4 h-auto">
-              <TabsTrigger value="details" className="text-xs sm:text-sm">
+            <TabsList className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 mb-4 h-auto gap-1">
+              <TabsTrigger value="details" className="text-xs px-2 py-1">
                 Details
               </TabsTrigger>
-              <TabsTrigger value="images" className="text-xs sm:text-sm">
+              <TabsTrigger value="images" className="text-xs px-2 py-1">
                 Images
               </TabsTrigger>
-              <TabsTrigger value="pricing" className="text-xs sm:text-sm">
+              <TabsTrigger value="pricing" className="text-xs px-2 py-1">
                 Pricing
               </TabsTrigger>
-              <TabsTrigger value="inventory" className="text-xs sm:text-sm">
+              <TabsTrigger value="inventory" className="text-xs px-2 py-1">
                 Inventory
               </TabsTrigger>
-              <TabsTrigger value="variants" className="text-xs sm:text-sm">
+              <TabsTrigger value="variants" className="text-xs px-2 py-1">
                 Variants
               </TabsTrigger>
             </TabsList>
@@ -1179,37 +1182,313 @@ function ProductForm({
                   <Label className="text-base font-medium">
                     Available Sizes
                   </Label>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {[
-                      "XS",
-                      "S",
-                      "M",
-                      "L",
-                      "XL",
-                      "XXL",
-                      "28",
-                      "30",
-                      "32",
-                      "34",
-                      "36",
-                      "2-3Y",
-                      "4-5Y",
-                      "6-7Y",
-                      "8-9Y",
-                    ].map((size) => (
-                      <Button
-                        key={size}
-                        type="button"
-                        variant={
-                          formData.sizes?.includes(size) ? "default" : "outline"
-                        }
-                        size="sm"
-                        onClick={() => handleSizeToggle(size)}
-                      >
-                        {size}
-                      </Button>
-                    ))}
+
+                  {/* Size Category Tabs */}
+                  <div className="flex flex-wrap gap-1 mb-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveSizeCategory("standard")}
+                      className={
+                        activeSizeCategory === "standard"
+                          ? "bg-primary text-primary-foreground"
+                          : ""
+                      }
+                    >
+                      Standard
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveSizeCategory("numeric")}
+                      className={
+                        activeSizeCategory === "numeric"
+                          ? "bg-primary text-primary-foreground"
+                          : ""
+                      }
+                    >
+                      Numeric
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveSizeCategory("kids")}
+                      className={
+                        activeSizeCategory === "kids"
+                          ? "bg-primary text-primary-foreground"
+                          : ""
+                      }
+                    >
+                      Kids
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveSizeCategory("bras")}
+                      className={
+                        activeSizeCategory === "bras"
+                          ? "bg-primary text-primary-foreground"
+                          : ""
+                      }
+                    >
+                      Bras
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveSizeCategory("shoes")}
+                      className={
+                        activeSizeCategory === "shoes"
+                          ? "bg-primary text-primary-foreground"
+                          : ""
+                      }
+                    >
+                      Shoes
+                    </Button>
                   </div>
+
+                  {/* Size Options by Category */}
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {activeSizeCategory === "standard" &&
+                      [
+                        "XXS",
+                        "XS",
+                        "S",
+                        "M",
+                        "L",
+                        "XL",
+                        "XXL",
+                        "XXXL",
+                        "4XL",
+                        "5XL",
+                      ].map((size) => (
+                        <Button
+                          key={size}
+                          type="button"
+                          variant={
+                            formData.sizes?.includes(size)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleSizeToggle(size)}
+                        >
+                          {size}
+                        </Button>
+                      ))}
+
+                    {activeSizeCategory === "numeric" &&
+                      [
+                        "26",
+                        "28",
+                        "30",
+                        "32",
+                        "34",
+                        "36",
+                        "38",
+                        "40",
+                        "42",
+                        "44",
+                        "46",
+                        "48",
+                        "50",
+                        "52",
+                      ].map((size) => (
+                        <Button
+                          key={size}
+                          type="button"
+                          variant={
+                            formData.sizes?.includes(size)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleSizeToggle(size)}
+                        >
+                          {size}
+                        </Button>
+                      ))}
+
+                    {activeSizeCategory === "kids" &&
+                      [
+                        "2M",
+                        "4M",
+                        "6M",
+                        "8M",
+                        "10M",
+                        "12M",
+                        "18M",
+                        "2T",
+                        "3T",
+                        "4T",
+                        "5T",
+                        "6T",
+                        "2Y",
+                        "3Y",
+                        "4Y",
+                        "5Y",
+                        "6Y",
+                        "7Y",
+                        "8Y",
+                        "9Y",
+                        "10Y",
+                        "11Y",
+                        "12Y",
+                        "13Y",
+                        "14Y",
+                        "15Y",
+                      ].map((size) => (
+                        <Button
+                          key={size}
+                          type="button"
+                          variant={
+                            formData.sizes?.includes(size)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleSizeToggle(size)}
+                        >
+                          {size}
+                        </Button>
+                      ))}
+
+                    {activeSizeCategory === "bras" &&
+                      [
+                        "28A",
+                        "28B",
+                        "28C",
+                        "28D",
+                        "28DD",
+                        "28E",
+                        "28F",
+                        "30A",
+                        "30B",
+                        "30C",
+                        "30D",
+                        "30DD",
+                        "30E",
+                        "30F",
+                        "32A",
+                        "32B",
+                        "32C",
+                        "32D",
+                        "32DD",
+                        "32E",
+                        "32F",
+                        "32G",
+                        "34A",
+                        "34B",
+                        "34C",
+                        "34D",
+                        "34DD",
+                        "34E",
+                        "34F",
+                        "34G",
+                        "36A",
+                        "36B",
+                        "36C",
+                        "36D",
+                        "36DD",
+                        "36E",
+                        "36F",
+                        "36G",
+                        "38A",
+                        "38B",
+                        "38C",
+                        "38D",
+                        "38DD",
+                        "38E",
+                        "38F",
+                        "38G",
+                        "40A",
+                        "40B",
+                        "40C",
+                        "40D",
+                        "40DD",
+                        "40E",
+                        "40F",
+                        "40G",
+                      ].map((size) => (
+                        <Button
+                          key={size}
+                          type="button"
+                          variant={
+                            formData.sizes?.includes(size)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleSizeToggle(size)}
+                        >
+                          {size}
+                        </Button>
+                      ))}
+
+                    {activeSizeCategory === "shoes" &&
+                      [
+                        "3",
+                        "3.5",
+                        "4",
+                        "4.5",
+                        "5",
+                        "5.5",
+                        "6",
+                        "6.5",
+                        "7",
+                        "7.5",
+                        "8",
+                        "8.5",
+                        "9",
+                        "9.5",
+                        "10",
+                        "10.5",
+                        "11",
+                        "11.5",
+                        "12",
+                        "12.5",
+                        "13",
+                      ].map((size) => (
+                        <Button
+                          key={size}
+                          type="button"
+                          variant={
+                            formData.sizes?.includes(size)
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleSizeToggle(size)}
+                        >
+                          {size}
+                        </Button>
+                      ))}
+                  </div>
+
+                  {/* Selected Sizes Summary */}
+                  {formData.sizes && formData.sizes.length > 0 && (
+                    <div className="mt-4 p-3 bg-muted rounded-lg">
+                      <p className="text-sm font-medium mb-2">
+                        Selected Sizes ({formData.sizes.length}):
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {formData.sizes.map((size) => (
+                          <Badge
+                            key={size}
+                            variant="secondary"
+                            className="text-xs"
+                          >
+                            {size}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div>

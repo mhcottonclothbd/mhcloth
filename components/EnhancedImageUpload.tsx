@@ -135,7 +135,9 @@ export function EnhancedImageUpload({
     progress: 0,
   });
   const [dragActive, setDragActive] = useState(false);
+  const [isClicking, setIsClicking] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragStartTime, setDragStartTime] = useState<number | null>(null);
   const [imageUrl, setImageUrl] = useState("");
   const [urlError, setUrlError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -258,10 +260,14 @@ export function EnhancedImageUpload({
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
       setDragActive(true);
+      if (!dragStartTime) {
+        setDragStartTime(Date.now());
+      }
     } else if (e.type === "dragleave") {
       setDragActive(false);
+      setDragStartTime(null);
     }
-  }, []);
+  }, [dragStartTime]);
 
   /**
    * Handles drop event
@@ -368,16 +374,36 @@ export function EnhancedImageUpload({
           {/* File Upload Area */}
           <div
             className={cn(
-              "relative border-2 border-dashed rounded-lg p-6 transition-colors",
+              "relative border-2 border-dashed rounded-lg p-6 transition-colors cursor-pointer",
               dragActive
                 ? "border-primary bg-primary/5"
-                : "border-muted-foreground/25 hover:border-muted-foreground/50",
+                : isClicking
+                ? "border-primary bg-primary/10"
+                : "border-muted-foreground/25 hover:border-muted-foreground/50 hover:bg-muted/20",
               disabled && "opacity-50 cursor-not-allowed"
             )}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
+            onClick={(e) => {
+              // Only open file dialog if not dragging and no recent drag operation
+              if (!dragActive && (!dragStartTime || Date.now() - dragStartTime > 100)) {
+                setIsClicking(true);
+                openFileDialog();
+                // Reset clicking state after a short delay
+                setTimeout(() => setIsClicking(false), 200);
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Upload images by clicking or dragging and dropping files here"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openFileDialog();
+              }
+            }}
           >
             <input
               ref={fileInputRef}
@@ -408,20 +434,14 @@ export function EnhancedImageUpload({
                   <Upload className="h-8 w-8 mx-auto text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">
-                      Drag & drop images here, or{" "}
-                      <button
-                        type="button"
-                        onClick={openFileDialog}
-                        className="text-primary hover:underline"
-                        disabled={disabled}
-                      >
-                        browse
-                      </button>
+                      Drag & drop images here, or click to browse
                     </p>
                     <p className="text-xs text-muted-foreground">
-                  JPG, PNG, WebP up to 5MB each (max {maxImages} images)
+                      JPG, PNG, WebP up to 5MB each (max {maxImages} images)
                     </p>
-              <p className="text-xs text-muted-foreground">Images larger than 2MB will be automatically optimized</p>
+                    <p className="text-xs text-muted-foreground">
+                      Images larger than 2MB will be automatically optimized
+                    </p>
                   </div>
                 </div>
               )}

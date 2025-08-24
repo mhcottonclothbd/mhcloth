@@ -46,7 +46,7 @@ export function AdminDashboard() {
     <div className="min-h-screen bg-background overflow-hidden">
       {/* Mobile sidebar */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="p-0 w-64">
+        <SheetContent side="left" className="p-0 w-72 lg:w-80">
           <Sidebar 
             activeSection={activeSection}
             onSectionChange={setActiveSection}
@@ -58,7 +58,7 @@ export function AdminDashboard() {
       {/* Desktop layout */}
       <div className="flex h-screen">
         {/* Desktop sidebar */}
-        <div className="hidden lg:block w-64 border-r bg-card flex-shrink-0">
+        <div className="hidden lg:block w-72 xl:w-80 border-r bg-card flex-shrink-0">
           <Sidebar 
             activeSection={activeSection}
             onSectionChange={setActiveSection}
