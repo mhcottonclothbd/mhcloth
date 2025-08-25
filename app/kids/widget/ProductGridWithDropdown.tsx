@@ -8,7 +8,7 @@ import { Product } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 interface ProductGridWithDropdownProps {
   searchParams: {
@@ -132,10 +132,15 @@ export default function ProductGridWithDropdown({
         setProducts(normalized);
       } catch (error) {
         console.error("Error fetching products:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    fetchProducts();
+    // Only fetch if we have a selected category
+    if (selectedCategory) {
+      fetchProducts();
+    }
   }, [searchParams.search, searchParams.filter, selectedCategory]);
 
   // Filter products by category
@@ -155,11 +160,12 @@ export default function ProductGridWithDropdown({
     return grouped;
   }, [categories, products]);
 
-  const handleCategoryChange = (categoryId: string) => {
+  const handleCategoryChange = useCallback((categoryId: string) => {
     setSelectedCategory(categoryId);
     setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 300);
-  };
+    // Immediately clear products to prevent showing stale data
+    setProducts([]);
+  }, []);
 
   const { addItem } = useCart();
 
@@ -214,6 +220,7 @@ export default function ProductGridWithDropdown({
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               onClick={() => handleCategoryChange("all")}
+              disabled={isLoading}
               role="tab"
               aria-selected={selectedCategory === "all"}
               className={cn(
@@ -221,7 +228,8 @@ export default function ProductGridWithDropdown({
                 "px-4 py-3 transition-all duration-200 hover:bg-gray-50 hover:shadow-md",
                 selectedCategory === "all"
                   ? "border-gray-700 ring-2 ring-gray-700/40 shadow"
-                  : "border-gray-200"
+                  : "border-gray-200",
+                isLoading && "opacity-50 cursor-not-allowed"
               )}
             >
               <div className="flex items-center gap-3">
@@ -258,6 +266,7 @@ export default function ProductGridWithDropdown({
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => handleCategoryChange(cat.id)}
+                disabled={isLoading}
                 role="tab"
                 aria-selected={selectedCategory === cat.id}
                 className={cn(
@@ -265,7 +274,8 @@ export default function ProductGridWithDropdown({
                   "px-4 py-3 transition-all duration-200 hover:bg-gray-50 hover:shadow-md",
                   selectedCategory === cat.id
                     ? "border-gray-700 ring-2 ring-gray-700/40 shadow"
-                    : "border-gray-200"
+                    : "border-gray-200",
+                  isLoading && "opacity-50 cursor-not-allowed"
                 )}
               >
                 <div className="flex items-center gap-3">
@@ -301,23 +311,38 @@ export default function ProductGridWithDropdown({
 
       {/* Results Count */}
       <div className="flex items-center justify-between">
-        <p className="text-gray-600">
-          Showing {filteredProducts.length}{" "}
-          {filteredProducts.length === 1 ? "product" : "products"}
-          {selectedCategory !== "all" && (
-            <span className="ml-1">
-              in{" "}
-              {categories.find((cat) => cat.id === selectedCategory)?.name ||
-                "category"}
+        <div className="text-gray-600">
+          {isLoading ? (
+            <span className="flex items-center gap-2">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-500"></div>
+              Loading products...
             </span>
+          ) : (
+            <>
+              Showing {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "product" : "products"}
+              {selectedCategory !== "all" && (
+                <span className="ml-1">
+                  in{" "}
+                  {categories.find((cat) => cat.id === selectedCategory)
+                    ?.name || "category"}
+                </span>
+              )}
+            </>
           )}
-        </p>
+        </div>
       </div>
 
       {/* Loading State */}
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
+        <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="animate-pulse">
+              <div className="bg-gray-200 aspect-square rounded-2xl mb-4"></div>
+              <div className="h-4 bg-gray-200 rounded mb-2"></div>
+              <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+            </div>
+          ))}
         </div>
       )}
 
