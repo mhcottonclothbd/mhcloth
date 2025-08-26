@@ -1,11 +1,12 @@
-'use client'
+"use client";
 
-import Button from '@/components/Button'
-import { Card, CardContent } from '@/components/Card'
-import { useCart } from '@/lib/cart-context'
-import { cn, formatPrice } from '@/lib/utils'
-import { Product } from '@/types'
-import { motion } from 'framer-motion'
+import AddedToBagModal from "@/components/AddedToBagModal";
+import Button from "@/components/Button";
+import { Card, CardContent } from "@/components/Card";
+import { useCart } from "@/lib/cart-context";
+import { cn, formatPrice, getColorHex } from "@/lib/utils";
+import { Product } from "@/types";
+import { motion } from "framer-motion";
 import {
   ChevronLeft,
   Minus,
@@ -13,14 +14,13 @@ import {
   RotateCcw,
   Shield,
   ShoppingCart,
-  Truck
-} from 'lucide-react'
-import Link from 'next/link'
-import { useState } from 'react'
-import { toast } from 'sonner'
+  Truck,
+} from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 interface ProductDetailsProps {
-  product: Product
+  product: Product;
 }
 
 /**
@@ -28,44 +28,43 @@ interface ProductDetailsProps {
  * Features responsive design with comprehensive product information
  */
 export default function ProductDetails({ product }: ProductDetailsProps) {
-  const [quantity, setQuantity] = useState(1)
-  const [selectedSize, setSelectedSize] = useState('')
-  const [selectedColor, setSelectedColor] = useState('')
-  // Remove sticky added UI state; prefer toast
-  
-  const { addItem } = useCart()
-  
+  const [quantity, setQuantity] = useState(1);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const { addItem } = useCart();
+
   // Mock data for product variants
-  const sizes = product.category === 'clothing' ? ['XS', 'S', 'M', 'L', 'XL'] : []
-  const colors = ['Black', 'White', 'Gray', 'Navy']
-  
+  const sizes =
+    product.category === "clothing" ? ["XS", "S", "M", "L", "XL"] : [];
+  const colors = ["Black", "White", "Gray", "Navy"];
+
   const incrementQuantity = () => {
     if (product.stock && quantity < product.stock) {
-      setQuantity(prev => prev + 1)
+      setQuantity((prev) => prev + 1);
     }
-  }
-  
+  };
+
   const decrementQuantity = () => {
     if (quantity > 1) {
-      setQuantity(prev => prev - 1)
+      setQuantity((prev) => prev - 1);
     }
-  }
-  
+  };
+
   const handleAddToCart = () => {
     // Add item to cart
     addItem({
       product,
       quantity,
       selectedSize: selectedSize || undefined,
-      selectedColor: selectedColor || undefined
-    })
-    
-    // Show success feedback as toast
-    toast.success('Added to bag', { description: product.name })
-  }
-  
+      selectedColor: selectedColor || undefined,
+    });
 
-  
+    // Show success modal
+    setModalOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
@@ -74,8 +73,8 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           Shop
         </Link>
         <span>/</span>
-        <Link 
-          href={`/shop?category=${product.category}`} 
+        <Link
+          href={`/shop?category=${product.category}`}
           className="hover:text-gray-900 transition-colors capitalize"
         >
           {product.category}
@@ -83,16 +82,16 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         <span>/</span>
         <span className="text-gray-900">{product.name}</span>
       </nav>
-      
+
       {/* Back Button */}
-      <Link 
+      <Link
         href="/shop"
         className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 transition-colors"
       >
         <ChevronLeft className="w-4 h-4 mr-1" />
         Back to Shop
       </Link>
-      
+
       {/* Product Info */}
       <div className="space-y-4">
         <motion.div
@@ -103,10 +102,8 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">
             {product.name}
           </h1>
-          
-
         </motion.div>
-        
+
         {/* Price */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -124,33 +121,41 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
               </span>
             )}
           </div>
-          
+
           {/* Stock Status */}
           <div className="flex items-center space-x-2">
-            <div className={cn(
-              "w-2 h-2 rounded-full",
-              product.stock && product.stock > 0 ? "bg-green-500" : "bg-red-500"
-            )} />
-            <span className={cn(
-              "text-sm font-medium",
-              product.stock && product.stock > 0 ? "text-green-700" : "text-red-700"
-            )}>
-              {product.stock && product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
+            <div
+              className={cn(
+                "w-2 h-2 rounded-full",
+                product.stock && product.stock > 0
+                  ? "bg-green-500"
+                  : "bg-red-500"
+              )}
+            />
+            <span
+              className={cn(
+                "text-sm font-medium",
+                product.stock && product.stock > 0
+                  ? "text-green-700"
+                  : "text-red-700"
+              )}
+            >
+              {product.stock && product.stock > 0
+                ? `${product.stock} in stock`
+                : "Out of stock"}
             </span>
           </div>
         </motion.div>
-        
+
         {/* Description */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <p className="text-gray-600 leading-relaxed">
-            {product.description}
-          </p>
+          <p className="text-gray-600 leading-relaxed">{product.description}</p>
         </motion.div>
-        
+
         {/* Size Selection */}
         {sizes.length > 0 && (
           <motion.div
@@ -178,7 +183,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             </div>
           </motion.div>
         )}
-        
+
         {/* Color Selection */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -187,24 +192,28 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           className="space-y-3"
         >
           <h3 className="text-sm font-medium text-gray-900">Color</h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {colors.map((color) => (
               <button
                 key={color}
                 onClick={() => setSelectedColor(color)}
                 className={cn(
-                  "px-4 py-2 border rounded-md text-sm font-medium transition-all duration-200",
+                  "relative flex items-center gap-2 px-3 py-2 border rounded-md text-sm font-medium transition-all duration-200",
                   selectedColor === color
                     ? "border-black bg-black text-white"
                     : "border-gray-300 text-gray-700 hover:border-gray-400"
                 )}
               >
+                <div
+                  className="w-4 h-4 rounded-full border border-gray-300"
+                  style={{ backgroundColor: getColorHex(color) }}
+                />
                 {color}
               </button>
             ))}
           </div>
         </motion.div>
-        
+
         {/* Quantity and Add to Cart */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -242,7 +251,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
               </span>
             </div>
           </div>
-          
+
           {/* Action Button */}
           <div className="flex">
             <Button
@@ -254,12 +263,14 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
               size="lg"
             >
               <ShoppingCart className="w-5 h-5 mr-2" />
-              {product.stock && product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+              {product.stock && product.stock > 0
+                ? "Add to Cart"
+                : "Out of Stock"}
             </Button>
           </div>
         </motion.div>
       </div>
-      
+
       {/* Product Features */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -274,21 +285,25 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                   <Truck className="w-5 h-5 text-green-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Free Shipping</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    Free Shipping
+                  </p>
                   <p className="text-xs text-gray-600">On orders over ৳2500</p>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-3">
                 <div className="bg-blue-100 p-2 rounded-full">
                   <RotateCcw className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Easy Returns</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    Easy Returns
+                  </p>
                   <p className="text-xs text-gray-600">30-day return policy</p>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-3">
                 <div className="bg-purple-100 p-2 rounded-full">
                   <Shield className="w-5 h-5 text-purple-600" />
@@ -302,6 +317,15 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           </CardContent>
         </Card>
       </motion.div>
+
+      <AddedToBagModal
+        open={modalOpen}
+        productName={product.name}
+        onClose={() => setModalOpen(false)}
+        onCheckout={() => {
+          window.location.href = "/checkout";
+        }}
+      />
     </div>
-  )
+  );
 }

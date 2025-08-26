@@ -75,3 +75,48 @@ export function formatFileSize(bytes: number, decimals = 2): string {
 
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 }
+
+/**
+ * Predefined color palette with hex values for product color display
+ */
+const PREDEFINED_COLORS: { name: string; hex: string }[] = [
+  { name: "Black", hex: "#000000" },
+  { name: "White", hex: "#FFFFFF" },
+  { name: "Red", hex: "#FF0000" },
+  { name: "Blue", hex: "#0000FF" },
+  { name: "Green", hex: "#008000" },
+  { name: "Yellow", hex: "#FFFF00" },
+  { name: "Pink", hex: "#FFC0CB" },
+  { name: "Purple", hex: "#800080" },
+  { name: "Orange", hex: "#FFA500" },
+  { name: "Brown", hex: "#A52A2A" },
+  { name: "Gray", hex: "#808080" },
+  { name: "Navy", hex: "#000080" },
+  { name: "Maroon", hex: "#800000" },
+  { name: "Teal", hex: "#008080" },
+  { name: "Olive", hex: "#808000" },
+  { name: "Silver", hex: "#C0C0C0" },
+];
+
+/**
+ * Validates if a string is a valid hex color
+ */
+const isValidHexColor = (hex: string): boolean => {
+  return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+};
+
+/**
+ * Gets hex color value from color name or hex code
+ */
+export const getColorHex = (colorName: string): string => {
+  // If it's already a valid hex color, return it
+  if (isValidHexColor(colorName)) {
+    return colorName;
+  }
+  
+  // Check if it's a predefined color name
+  const color = PREDEFINED_COLORS.find(
+    (c) => c.name.toLowerCase() === colorName.toLowerCase()
+  );
+  return color ? color.hex : "#808080"; // Default gray if not found
+};

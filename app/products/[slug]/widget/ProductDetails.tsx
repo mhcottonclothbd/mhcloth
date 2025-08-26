@@ -1,13 +1,13 @@
 "use client";
 
+import AddedToBagModal from "@/components/AddedToBagModal";
 import Button from "@/components/Button";
 import { Card, CardContent } from "@/components/Card";
 import { useCart } from "@/lib/cart-context";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice, getColorHex } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { Check, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 
 interface ProductDetailsProps {
   product: any;
@@ -18,7 +18,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
-  // Removed previous inline/overlay effects; use toast instead
+  const [modalOpen, setModalOpen] = useState(false);
 
   const images: string[] = useMemo(
     () =>
@@ -62,7 +62,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         currency: "BDT",
       });
     } catch {}
-    toast.success("Added to bag", { description: product?.name });
+    setModalOpen(true);
   };
 
   useEffect(() => {
@@ -182,19 +182,23 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           className="space-y-2"
         >
           <div className="text-sm font-medium">Color</div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {colors.map((color) => (
               <button
                 key={color}
                 onClick={() => setSelectedColor(color)}
                 className={cn(
-                  "px-3 py-2 border rounded-md text-sm font-medium transition-colors",
+                  "relative flex items-center gap-2 px-3 py-2 border rounded-md text-sm font-medium transition-colors",
                   selectedColor === color
                     ? "border-black bg-black text-white"
                     : "border-gray-300 text-gray-700 hover:border-gray-400"
                 )}
                 aria-label={`Select ${color}`}
               >
+                <div
+                  className="w-4 h-4 rounded-full border border-gray-300"
+                  style={{ backgroundColor: getColorHex(color) }}
+                />
                 {color}
               </button>
             ))}
@@ -275,7 +279,14 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         </CardContent>
       </Card>
 
-      {/* Removed old checkout popup overlay in favor of non-intrusive toast */}
+      <AddedToBagModal
+        open={modalOpen}
+        productName={product?.name}
+        onClose={() => setModalOpen(false)}
+        onCheckout={() => {
+          window.location.href = "/checkout";
+        }}
+      />
     </div>
   );
 }

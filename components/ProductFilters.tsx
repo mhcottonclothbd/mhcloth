@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
-import { useEffect, useState } from "react";
 import {
   getProductBrands,
   getProductCategories,
@@ -21,6 +20,8 @@ import {
   getProductPriceBounds,
   getProductSizes,
 } from "@/lib/services/product-service";
+import { getColorHex } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 export interface ProductFilters {
   category?: string;
@@ -89,7 +90,8 @@ export function ProductFilters({
 
   const updateFilter = (key: keyof ProductFilters, value: any) => {
     // Map sentinel values to undefined for cleaner URLs and queries
-    const normalizedValue = value === "all" || value === "default" ? undefined : value;
+    const normalizedValue =
+      value === "all" || value === "default" ? undefined : value;
     const newFilters = { ...localFilters, [key]: normalizedValue };
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
@@ -183,8 +185,12 @@ export function ProductFilters({
               className="w-full"
             />
             <div className="flex justify-between text-sm text-gray-600">
-              <span>{`৳${new Intl.NumberFormat('en-US').format(localFilters.price_min ?? priceBounds.min)}`}</span>
-              <span>{`৳${new Intl.NumberFormat('en-US').format(localFilters.price_max ?? priceBounds.max)}`}</span>
+              <span>{`৳${new Intl.NumberFormat("en-US").format(
+                localFilters.price_min ?? priceBounds.min
+              )}`}</span>
+              <span>{`৳${new Intl.NumberFormat("en-US").format(
+                localFilters.price_max ?? priceBounds.max
+              )}`}</span>
             </div>
           </div>
         </div>
@@ -235,7 +241,14 @@ export function ProductFilters({
                     updateFilter("color", newColors);
                   }}
                 />
-                <Label htmlFor={`color-${color}`} className="text-sm">
+                <Label
+                  htmlFor={`color-${color}`}
+                  className="text-sm flex items-center gap-2"
+                >
+                  <div
+                    className="w-3 h-3 rounded-full border border-gray-300"
+                    style={{ backgroundColor: getColorHex(color) }}
+                  />
                   {color}
                 </Label>
               </div>
