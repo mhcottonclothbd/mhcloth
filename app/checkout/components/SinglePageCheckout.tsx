@@ -138,7 +138,7 @@ export default function SinglePageCheckout() {
         if (savedDetails) {
           const parsed = JSON.parse(savedDetails);
           if (parsed && typeof parsed === "object") {
-            setFormData(prev => ({
+            setFormData((prev) => ({
               ...prev,
               customer_name: parsed.customer_name || "",
               customer_phone: parsed.customer_phone || "",
@@ -150,8 +150,10 @@ export default function SinglePageCheckout() {
                 state: parsed.shipping_address?.state || "",
                 zipCode: parsed.shipping_address?.zipCode || "",
                 country: "Bangladesh" as const,
-                locationType: parsed.shipping_address?.locationType || "inside-dhaka" as const,
-              }
+                locationType:
+                  parsed.shipping_address?.locationType ||
+                  ("inside-dhaka" as const),
+              },
             }));
           }
         }
@@ -163,14 +165,21 @@ export default function SinglePageCheckout() {
 
   const saveUserDetails = () => {
     try {
-      if (typeof window !== "undefined" && formData.customer_name && formData.customer_phone) {
+      if (
+        typeof window !== "undefined" &&
+        formData.customer_name &&
+        formData.customer_phone
+      ) {
         const detailsToSave = {
           customer_name: formData.customer_name,
           customer_phone: formData.customer_phone,
           customer_email: formData.customer_email || "",
-          shipping_address: formData.shipping_address
+          shipping_address: formData.shipping_address,
         };
-        localStorage.setItem("mhcloth-user-details", JSON.stringify(detailsToSave));
+        localStorage.setItem(
+          "mhcloth-user-details",
+          JSON.stringify(detailsToSave)
+        );
       }
     } catch (error) {
       console.warn("Failed to save user details:", error);
@@ -179,12 +188,18 @@ export default function SinglePageCheckout() {
 
   useEffect(() => {
     // Prevent infinite redirect loop
-    if (!isLoading && items.length === 0 && !showSuccess && !orderNumber && !isSubmitting) {
+    if (
+      !isLoading &&
+      items.length === 0 &&
+      !showSuccess &&
+      !orderNumber &&
+      !isSubmitting
+    ) {
       // Add a small delay to prevent rapid redirects
       const timeoutId = setTimeout(() => {
         router.push("/cart");
       }, 100);
-      
+
       return () => clearTimeout(timeoutId);
     }
   }, [items.length, isLoading, showSuccess, router, orderNumber, isSubmitting]);
@@ -264,14 +279,18 @@ export default function SinglePageCheckout() {
       const result = await response.json();
       console.log("Order creation result:", result); // Debug log
       setOrderNumber(result.data.orderNumber);
-      
+
       // Store the total amount before clearing cart
-      console.log('Cart total before clearing:', { subtotal, deliveryCharge, total });
+      console.log("Cart total before clearing:", {
+        subtotal,
+        deliveryCharge,
+        total,
+      });
       setFinalTotal(total);
-      
+
       // Save user details for future auto-fillup
       saveUserDetails();
-      
+
       clearCart();
       setShowSuccess(true);
     } catch (error) {
@@ -290,18 +309,18 @@ export default function SinglePageCheckout() {
   const deliveryCharge =
     formData.shipping_address?.locationType === "inside-dhaka" ? 60 : 100;
   const total = subtotal + deliveryCharge;
-  
+
   // Debug logging
-  console.log('Cart calculation:', { 
-    items: items.map(item => ({ 
-      name: item.product.name, 
-      price: item.product.price, 
+  console.log("Cart calculation:", {
+    items: items.map((item) => ({
+      name: item.product.name,
+      price: item.product.price,
       quantity: item.quantity,
-      subtotal: item.product.price * item.quantity 
+      subtotal: item.product.price * item.quantity,
     })),
     subtotal,
     deliveryCharge,
-    total
+    total,
   });
 
   if (showSuccess) {
@@ -361,7 +380,7 @@ export default function SinglePageCheckout() {
           <p className="text-lg text-gray-600">
             Fill in your details and review your order
           </p>
-          
+
           {/* Auto-fillup indicator */}
           {formData.customer_name && formData.customer_phone && (
             <motion.div
@@ -370,7 +389,9 @@ export default function SinglePageCheckout() {
               className="mt-4 inline-flex items-center space-x-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full text-sm"
             >
               <CheckCircle className="w-4 h-4" />
-              <span>Your details have been auto-filled from previous orders</span>
+              <span>
+                Your details have been auto-filled from previous orders
+              </span>
             </motion.div>
           )}
         </div>

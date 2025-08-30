@@ -67,7 +67,7 @@ export default function TermsPage() {
                   <li><strong>Company Name:</strong> MHCloth</li>
                   <li><strong>Address:</strong> Uttara - Dhaka, Bangladesh</li>
                   <li><strong>Email:</strong> hello@mhcloth.com</li>
-                  <li><strong>Phone:</strong> 01648911447</li>
+                  <li><strong>Phone:</strong> 01322207365</li>
                 </ul>
               </div>
             </CardContent>
@@ -226,7 +226,7 @@ export default function TermsPage() {
               <div className="bg-gray-50 p-4 rounded-lg">
                 <ul className="space-y-2 text-gray-700">
                   <li><strong>Email:</strong> legal@mhcloth.com</li>
-                  <li><strong>Phone:</strong> 01648911447</li>
+                  <li><strong>Phone:</strong> 01322207365</li>
                   <li><strong>Address:</strong> Uttara - Dhaka, Bangladesh</li>
                 </ul>
               </div>

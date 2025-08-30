@@ -128,7 +128,7 @@ export default function HelpPage() {
     {
       icon: <Phone className="w-6 h-6" />,
       title: "Phone Support",
-      info: "01648911447",
+              info: "01322207365",
       availability: "Mon-Fri 9AM-6PM BST",
       description: "Speak directly with our support team",
     },

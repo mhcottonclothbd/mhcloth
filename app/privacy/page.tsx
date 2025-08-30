@@ -91,7 +91,7 @@ export default function PrivacyPage() {
                   <li><strong>Company:</strong> MHCloth</li>
                   <li><strong>Address:</strong> Uttara - Dhaka, Bangladesh</li>
                   <li><strong>Email:</strong> privacy@mhcloth.com</li>
-                  <li><strong>Phone:</strong> 01648911447</li>
+                  <li><strong>Phone:</strong> 01322207365</li>
                 </ul>
               </div>
             </CardContent>
@@ -371,7 +371,7 @@ export default function PrivacyPage() {
                 </p>
                 <ul className="space-y-1 text-green-800 text-sm">
                   <li>• Email: privacy@mhcloth.com</li>
-                  <li>• Phone: 01648911447</li>
+                  <li>• Phone: 01322207365</li>
                   <li>• Post: Uttara - Dhaka, Bangladesh</li>
                 </ul>
                 <p className="text-green-800 text-sm mt-2">
@@ -491,7 +491,7 @@ export default function PrivacyPage() {
                   <h3 className="font-semibold text-gray-900 mb-2">Data Protection Officer:</h3>
                   <ul className="space-y-1 text-gray-700 text-sm">
                     <li><strong>Email:</strong> privacy@mhcloth.com</li>
-                    <li><strong>Phone:</strong> 01648911447</li>
+                    <li><strong>Phone:</strong> 01322207365</li>
                     <li><strong>Response Time:</strong> Within 48 hours</li>
                   </ul>
                 </div>
@@ -514,7 +514,7 @@ export default function PrivacyPage() {
                 </p>
                 <ul className="space-y-1 text-blue-800 text-sm">
                   <li>• Website: <a href="https://ico.org.uk" className="underline">ico.org.uk</a></li>
-                  <li>• Phone: 0303 123 1113</li>
+                  <li>• Phone: 01322207365</li>
                   <li>• Post: Information Commissioner's Office, Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF</li>
                 </ul>
               </div>

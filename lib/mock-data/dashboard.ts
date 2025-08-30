@@ -1,5 +1,5 @@
-import { Order, OrderItem, User } from '@/types'
 import { DASHBOARD_CONFIG } from '@/lib/dashboard-config'
+import { Order, OrderItem, User } from '@/types'
 import { mockProducts } from './products'
 
 /**
@@ -128,7 +128,7 @@ export const generateMockOrders = (count: number): Order[] => {
       user_id: user.id,
       customer_name: user.full_name,
       customer_email: user.email,
-      customer_phone: '+1234567890', // Mock phone number
+      customer_phone: '01322207365', // Mock phone number
       status,
       total_amount: totalAmount,
       total: totalAmount, // For dashboard compatibility

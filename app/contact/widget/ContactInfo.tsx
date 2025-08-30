@@ -40,11 +40,11 @@ export default function ContactInfo() {
     {
       icon: <Phone className="w-6 h-6" />,
       title: 'Call Us',
-      primary: '01648911447',
+      primary: '01322207365',
       secondary: 'Mon-Fri 9AM-6PM BST',
       action: {
         label: 'Call Now',
-        href: 'tel:01648911447',
+        href: 'tel:01322207365',
         external: false
       }
     },

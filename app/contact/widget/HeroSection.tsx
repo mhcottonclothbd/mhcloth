@@ -18,7 +18,7 @@ export default function HeroSection() {
     {
       icon: <Phone className="w-6 h-6" />,
       title: "Call Us",
-      info: "01648911447",
+              info: "01322207365",
       subInfo: "Mon-Fri 9AM-6PM BST",
     },
     {

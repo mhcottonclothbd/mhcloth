@@ -47,8 +47,8 @@ export default function Footer() {
                 <span>hello@mhcloth.com</span>
               </div>
               <div className="flex items-center space-x-2 text-gray-400">
-                <Phone className="h-4 w-4" />
-                <span>01648911447</span>
+                              <Phone className="h-4 w-4" />
+              <span>01322207365</span>
               </div>
               <div className="flex items-center space-x-2 text-gray-400">
                 <MapPin className="h-4 w-4" />
