@@ -247,14 +247,17 @@ export default function SinglePageCheckout() {
     try {
       // Prepare order data
       // Debug logging for cart items
-      console.log("Cart items before order creation:", items.map(item => ({
-        product_id: item.product.id,
-        product_name: item.product.name,
-        quantity: item.quantity,
-        price: item.product.price,
-        size: item.selectedSize,
-        color: item.selectedColor,
-      })));
+      console.log(
+        "Cart items before order creation:",
+        items.map((item) => ({
+          product_id: item.product.id,
+          product_name: item.product.name,
+          quantity: item.quantity,
+          price: item.product.price,
+          size: item.selectedSize,
+          color: item.selectedColor,
+        }))
+      );
 
       const orderData = {
         customer_name: formData.customer_name!,
@@ -336,160 +339,74 @@ export default function SinglePageCheckout() {
     total,
   });
 
+  // Effect to control footer visibility based on success page state
+  useEffect(() => {
+    if (showSuccess) {
+      // Hide footer when showing success page
+      const footer = document.querySelector('footer');
+      if (footer) {
+        footer.style.display = 'none';
+      }
+    } else {
+      // Show footer when not on success page
+      const footer = document.querySelector('footer');
+      if (footer) {
+        footer.style.display = '';
+      }
+    }
+
+    // Cleanup function to restore footer when component unmounts
+    return () => {
+      const footer = document.querySelector('footer');
+      if (footer) {
+        footer.style.display = '';
+      }
+    };
+  }, [showSuccess]);
+
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50">
-        {/* Success Page Header */}
-        <div className="bg-white/80 backdrop-blur-sm border-b border-gray-200/50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-            <div className="flex items-center justify-center">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-full flex items-center justify-center">
-                  <CheckCircle className="w-6 h-6 sm:w-7 sm:h-7 text-green-600" />
-                </div>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">
-                  Order Success
-                </h1>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Success Content */}
-        <div className="flex items-center justify-center min-h-[calc(100vh-120px)] px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+      <div className="min-h-screen bg-gray-50">
+        <div className="flex items-center justify-center px-4 py-8 sm:py-12 md:py-16">
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="w-full max-w-lg lg:max-w-xl xl:max-w-2xl"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 md:p-8 max-w-md w-full text-center"
           >
-            {/* Success Card */}
-            <div className="bg-white/90 backdrop-blur-sm rounded-3xl sm:rounded-[2rem] lg:rounded-[2.5rem] shadow-2xl border border-white/20 overflow-hidden">
-              {/* Card Header with Gradient */}
-              <div className="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 p-6 sm:p-8 lg:p-10 text-center text-white relative overflow-hidden">
-                <div className="absolute inset-0 bg-black/10"></div>
-                <div className="relative z-10">
-                  {/* Success Icon */}
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                    className="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 lg:mb-8 backdrop-blur-sm"
-                  >
-                    <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-white" />
-                  </motion.div>
-                  
-                  {/* Success Message */}
-                  <motion.h1
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3, duration: 0.5 }}
-                    className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold mb-2 sm:mb-3 lg:mb-4"
-                  >
-                    Order Placed Successfully!
-                  </motion.h1>
-                  
-                  <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.5 }}
-                    className="text-lg sm:text-xl lg:text-2xl text-white/90 font-medium"
-                  >
-                    Thank you for your order! 🎉
-                  </motion.p>
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">
+              Order Placed Successfully!
+            </h1>
+            <p className="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">
+              Thank you for your order!
+            </p>
+            <div className="bg-gray-50 rounded-lg sm:rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">
+                Order Details
+              </h2>
+              <div className="space-y-3 text-xs sm:text-sm text-gray-700">
+                <div className="flex justify-between">
+                  <span>Order Number:</span>
+                  <span className="font-medium">
+                    {orderNumber || "Generating..."}
+                  </span>
                 </div>
-                
-                {/* Decorative Elements */}
-                <div className="absolute top-4 left-4 w-3 h-3 bg-white/30 rounded-full"></div>
-                <div className="absolute top-8 right-6 w-2 h-2 bg-white/40 rounded-full"></div>
-                <div className="absolute bottom-6 left-8 w-4 h-4 bg-white/20 rounded-full"></div>
-                <div className="absolute bottom-4 right-4 w-3 h-3 bg-white/30 rounded-full"></div>
-              </div>
-
-              {/* Order Details Section */}
-              <div className="p-6 sm:p-8 lg:p-10">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.5 }}
-                  className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-10 mb-6 sm:mb-8 lg:mb-10 border border-gray-200/50"
-                >
-                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 lg:mb-8 text-center">
-                    📋 Order Details
-                  </h2>
-                  
-                  <div className="space-y-4 sm:space-y-5 lg:space-y-6">
-                    {/* Order Number */}
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 sm:p-5 bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200/50">
-                      <div className="flex items-center space-x-3 mb-2 sm:mb-0">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                          <span className="text-blue-600 font-bold text-sm sm:text-base">#</span>
-                        </div>
-                        <span className="font-semibold text-gray-700 text-sm sm:text-base lg:text-lg">
-                          Order Number
-                        </span>
-                      </div>
-                      <span className="font-mono font-bold text-blue-600 text-sm sm:text-base lg:text-lg break-all">
-                        {orderNumber || "Generating..."}
-                      </span>
-                    </div>
-
-                    {/* Total Amount */}
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 sm:p-5 bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200/50">
-                      <div className="flex items-center space-x-3 mb-2 sm:mb-0">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 rounded-full flex items-center justify-center">
-                          <span className="text-green-600 font-bold text-sm sm:text-base">৳</span>
-                        </div>
-                        <span className="font-semibold text-gray-700 text-sm sm:text-base lg:text-lg">
-                          Total Amount
-                        </span>
-                      </div>
-                      <span className="font-bold text-green-600 text-lg sm:text-xl lg:text-2xl">
-                        ৳{finalTotal.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Action Buttons */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.5 }}
-                  className="space-y-3 sm:space-y-4"
-                >
-                  {/* Continue Shopping Button */}
-                  <button
-                    onClick={() => router.push("/")}
-                    className="w-full bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white font-bold py-4 sm:py-5 lg:py-6 px-6 sm:px-8 lg:px-10 rounded-2xl sm:rounded-3xl transition-all duration-300 transform hover:scale-[1.02] hover:shadow-2xl shadow-xl text-lg sm:text-xl lg:text-2xl"
-                  >
-                    🛍️ Continue Shopping
-                  </button>
-                  
-                  {/* View Orders Button */}
-                  <button
-                    onClick={() => router.push("/account")}
-                    className="w-full bg-gradient-to-r from-gray-100 via-gray-200 to-gray-300 hover:from-gray-200 hover:via-gray-300 hover:to-gray-400 text-gray-700 font-semibold py-3 sm:py-4 lg:py-5 px-6 sm:px-8 lg:px-10 rounded-2xl sm:rounded-3xl transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg border border-gray-300/50 text-base sm:text-lg lg:text-xl"
-                  >
-                    📋 View My Orders
-                  </button>
-                </motion.div>
-
-                {/* Additional Info */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.8, duration: 0.5 }}
-                  className="mt-6 sm:mt-8 lg:mt-10 text-center"
-                >
-                  <p className="text-sm sm:text-base lg:text-lg text-gray-500">
-                    You'll receive an email confirmation shortly. 
-                    <br className="hidden sm:block" />
-                    Our team will process your order and keep you updated!
-                  </p>
-                </motion.div>
+                <div className="flex justify-between">
+                  <span>Total Amount:</span>
+                  <span className="font-medium text-blue-600">
+                    ৳{finalTotal.toLocaleString()}
+                  </span>
+                </div>
               </div>
             </div>
+            <button
+              onClick={() => router.push("/")}
+              className="w-full bg-blue-600 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-lg sm:rounded-xl font-medium hover:bg-blue-700 transition-all text-sm sm:text-base"
+            >
+              Continue Shopping
+            </button>
           </motion.div>
         </div>
       </div>
