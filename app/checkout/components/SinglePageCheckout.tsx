@@ -329,22 +329,22 @@ export default function SinglePageCheckout() {
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center"
+          className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 md:p-8 max-w-md w-full text-center"
         >
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-green-600" />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+            <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">
             Order Placed Successfully!
           </h1>
-          <p className="text-lg text-gray-600 mb-6">
+          <p className="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">
             Thank you for your order!
           </p>
-          <div className="bg-gray-50 rounded-xl p-6 mb-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          <div className="bg-gray-50 rounded-lg sm:rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">
               Order Details
             </h2>
-            <div className="space-y-3 text-sm text-gray-700">
+            <div className="space-y-3 text-xs sm:text-sm text-gray-700">
               <div className="flex justify-between">
                 <span>Order Number:</span>
                 <span className="font-medium">
@@ -361,7 +361,7 @@ export default function SinglePageCheckout() {
           </div>
           <button
             onClick={() => router.push("/")}
-            className="w-full bg-blue-600 text-white py-4 px-6 rounded-xl font-medium hover:bg-blue-700 transition-all"
+            className="w-full bg-blue-600 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-lg sm:rounded-xl font-medium hover:bg-blue-700 transition-all text-sm sm:text-base"
           >
             Continue Shopping
           </button>
@@ -371,13 +371,13 @@ export default function SinglePageCheckout() {
   }
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+    <div className="min-h-screen py-4 sm:py-6 md:py-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2">
             Complete Your Order
           </h1>
-          <p className="text-lg text-gray-600">
+          <p className="text-base sm:text-lg text-gray-600">
             Fill in your details and review your order
           </p>
 
@@ -386,9 +386,9 @@ export default function SinglePageCheckout() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-4 inline-flex items-center space-x-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full text-sm"
+              className="mt-3 sm:mt-4 inline-flex items-center space-x-1 sm:space-x-2 bg-blue-50 text-blue-700 px-3 py-2 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>
                 Your details have been auto-filled from previous orders
               </span>
@@ -396,46 +396,46 @@ export default function SinglePageCheckout() {
           )}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+          <div className="lg:col-span-2 space-y-4 sm:space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
               {/* Customer Information */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+                className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
               >
-                <div className="px-6 py-4 border-b border-gray-100">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                      <User className="w-5 h-5 text-gray-600" />
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                      <User className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-semibold text-gray-900">
+                      <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
                         Customer Information
                       </h2>
-                      <p className="text-gray-600 text-sm">
+                      <p className="text-gray-600 text-xs sm:text-sm">
                         Your personal details
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-6 space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
+                <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+                  <div className="grid md:grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                         Full Name *
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <User className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                         <input
                           type="text"
                           value={formData.customer_name || ""}
                           onChange={(e) =>
                             updateFormData({ customer_name: e.target.value })
                           }
-                          className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                          className={`w-full pl-8 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 border rounded-lg sm:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base ${
                             errors.customer_name
                               ? "border-red-500"
                               : "border-gray-300"
@@ -444,25 +444,25 @@ export default function SinglePageCheckout() {
                         />
                       </div>
                       {errors.customer_name && (
-                        <p className="text-red-500 text-sm mt-1">
+                        <p className="text-red-500 text-xs sm:text-sm mt-1">
                           {errors.customer_name}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                         Phone Number *
                       </label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <Phone className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                         <input
                           type="tel"
                           value={formData.customer_phone || ""}
                           onChange={(e) =>
                             updateFormData({ customer_phone: e.target.value })
                           }
-                          className={`w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                          className={`w-full pl-8 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 border rounded-lg sm:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base ${
                             errors.customer_phone
                               ? "border-red-500"
                               : "border-gray-300"
@@ -471,7 +471,7 @@ export default function SinglePageCheckout() {
                         />
                       </div>
                       {errors.customer_phone && (
-                        <p className="text-red-500 text-sm mt-1">
+                        <p className="text-red-500 text-xs sm:text-sm mt-1">
                           {errors.customer_phone}
                         </p>
                       )}
@@ -479,18 +479,18 @@ export default function SinglePageCheckout() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                       Email Address (Optional)
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <Mail className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                       <input
                         type="email"
                         value={formData.customer_email || ""}
                         onChange={(e) =>
                           updateFormData({ customer_email: e.target.value })
                         }
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        className="w-full pl-8 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
                         placeholder="your@email.com"
                       />
                     </div>
@@ -503,25 +503,25 @@ export default function SinglePageCheckout() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+                className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
               >
-                <div className="px-6 py-4 border-b border-gray-100">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                      <MapPin className="w-5 h-5 text-gray-600" />
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-semibold text-gray-900">
+                      <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
                         Shipping Address
                       </h2>
-                      <p className="text-gray-600 text-sm">
+                      <p className="text-gray-600 text-xs sm:text-sm">
                         Where to deliver your order
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-6 space-y-4">
+                <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Delivery Location *
@@ -707,7 +707,7 @@ export default function SinglePageCheckout() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+                className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
               >
                 <div className="px-6 py-4 border-b border-gray-100">
                   <div className="flex items-center space-x-3">
@@ -786,32 +786,34 @@ export default function SinglePageCheckout() {
             transition={{ delay: 0.4 }}
             className="lg:col-span-1"
           >
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden sticky top-8">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                    <ShoppingBag className="w-5 h-5 text-gray-600" />
+            <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden sticky top-8">
+              <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100">
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-gray-900">
+                    <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
                       Order Summary
                     </h2>
-                    <p className="text-gray-600 text-sm">Review your items</p>
+                    <p className="text-gray-600 text-xs sm:text-sm">
+                      Review your items
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-6">
-                <div className="space-y-4 mb-6">
-                  <h3 className="font-semibold text-gray-900">
+              <div className="p-4 sm:p-6">
+                <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+                  <h3 className="font-semibold text-gray-900 text-sm sm:text-base">
                     Items ({items.length})
                   </h3>
                   {items.map((item, index) => (
                     <div
                       key={index}
-                      className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg"
+                      className="flex items-center space-x-2 sm:space-x-3 p-2.5 sm:p-3 bg-gray-50 rounded-lg"
                     >
-                      <div className="w-12 h-12 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden">
                         {item.product.image_url ? (
                           <img
                             src={item.product.image_url}
@@ -825,39 +827,39 @@ export default function SinglePageCheckout() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">
+                        <p className="text-xs sm:text-sm font-medium text-gray-900 truncate">
                           {item.product.name}
                         </p>
                         <p className="text-xs text-gray-500">
                           Qty: {item.quantity} × ৳{item.product.price}
                         </p>
                       </div>
-                      <div className="text-sm font-semibold text-gray-900">
+                      <div className="text-xs sm:text-sm font-semibold text-gray-900">
                         ৳{item.product.price * item.quantity}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="space-y-3 border-t pt-4">
-                  <div className="flex justify-between text-sm">
+                <div className="space-y-2 sm:space-y-3 border-t pt-3 sm:pt-4">
+                  <div className="flex justify-between text-xs sm:text-sm">
                     <span className="text-gray-600">Subtotal</span>
                     <span className="text-gray-900">৳{subtotal}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-xs sm:text-sm">
                     <span className="text-gray-600">Delivery Charge</span>
                     <span className="text-gray-900">৳{deliveryCharge}</span>
                   </div>
-                  <div className="flex justify-between text-lg font-semibold border-t pt-3">
+                  <div className="flex justify-between text-base sm:text-lg font-semibold border-t pt-2 sm:pt-3">
                     <span className="text-gray-900">Total</span>
                     <span className="text-blue-600">৳{total}</span>
                   </div>
                 </div>
 
-                <div className="mt-6 p-4 bg-blue-50 rounded-xl">
-                  <div className="flex items-center space-x-2 text-blue-700">
-                    <Truck className="w-5 h-5" />
-                    <span className="text-sm font-medium">
+                <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-blue-50 rounded-lg sm:rounded-xl">
+                  <div className="flex items-center space-x-1.5 sm:space-x-2 text-blue-700">
+                    <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span className="text-xs sm:text-sm font-medium">
                       {formData.shipping_address?.locationType ===
                       "inside-dhaka"
                         ? "Inside Dhaka: ৳60"
