@@ -325,47 +325,49 @@ export default function SinglePageCheckout() {
 
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 md:p-8 max-w-md w-full text-center"
-        >
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-            <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">
-            Order Placed Successfully!
-          </h1>
-          <p className="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">
-            Thank you for your order!
-          </p>
-          <div className="bg-gray-50 rounded-lg sm:rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">
-              Order Details
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-gray-700">
-              <div className="flex justify-between">
-                <span>Order Number:</span>
-                <span className="font-medium">
-                  {orderNumber || "Generating..."}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Total Amount:</span>
-                <span className="font-medium text-blue-600">
-                  ৳{finalTotal.toLocaleString()}
-                </span>
+      <div className="min-h-screen bg-gray-50">
+        <div className="flex items-center justify-center px-4 py-8 sm:py-12 md:py-16">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 md:p-8 max-w-md w-full text-center"
+          >
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">
+              Order Placed Successfully!
+            </h1>
+            <p className="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">
+              Thank you for your order!
+            </p>
+            <div className="bg-gray-50 rounded-lg sm:rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">
+                Order Details
+              </h2>
+              <div className="space-y-3 text-xs sm:text-sm text-gray-700">
+                <div className="flex justify-between">
+                  <span>Order Number:</span>
+                  <span className="font-medium">
+                    {orderNumber || "Generating..."}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Total Amount:</span>
+                  <span className="font-medium text-blue-600">
+                    ৳{finalTotal.toLocaleString()}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          <button
-            onClick={() => router.push("/")}
-            className="w-full bg-blue-600 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-lg sm:rounded-xl font-medium hover:bg-blue-700 transition-all text-sm sm:text-base"
-          >
-            Continue Shopping
-          </button>
-        </motion.div>
+            <button
+              onClick={() => router.push("/")}
+              className="w-full bg-blue-600 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-lg sm:rounded-xl font-medium hover:bg-blue-700 transition-all text-sm sm:text-base"
+            >
+              Continue Shopping
+            </button>
+          </motion.div>
+        </div>
       </div>
     );
   }
