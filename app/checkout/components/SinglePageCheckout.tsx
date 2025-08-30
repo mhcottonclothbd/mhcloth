@@ -246,6 +246,16 @@ export default function SinglePageCheckout() {
 
     try {
       // Prepare order data
+      // Debug logging for cart items
+      console.log("Cart items before order creation:", items.map(item => ({
+        product_id: item.product.id,
+        product_name: item.product.name,
+        quantity: item.quantity,
+        price: item.product.price,
+        size: item.selectedSize,
+        color: item.selectedColor,
+      })));
+
       const orderData = {
         customer_name: formData.customer_name!,
         customer_email: formData.customer_email || "",
@@ -262,6 +272,8 @@ export default function SinglePageCheckout() {
         })),
       };
 
+      console.log("Order data being sent:", orderData);
+
       // Create order in Supabase
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -273,6 +285,7 @@ export default function SinglePageCheckout() {
 
       if (!response.ok) {
         const errorData = await response.json();
+        console.error("API Error Response:", errorData);
         throw new Error(errorData.error || "Failed to create order");
       }
 
