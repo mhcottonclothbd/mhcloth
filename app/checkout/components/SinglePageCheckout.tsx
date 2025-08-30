@@ -343,23 +343,23 @@ export default function SinglePageCheckout() {
   useEffect(() => {
     if (showSuccess) {
       // Hide footer when showing success page
-      const footer = document.querySelector('footer');
+      const footer = document.querySelector("footer");
       if (footer) {
-        footer.style.display = 'none';
+        footer.style.display = "none";
       }
     } else {
       // Show footer when not on success page
-      const footer = document.querySelector('footer');
+      const footer = document.querySelector("footer");
       if (footer) {
-        footer.style.display = '';
+        footer.style.display = "";
       }
     }
 
     // Cleanup function to restore footer when component unmounts
     return () => {
-      const footer = document.querySelector('footer');
+      const footer = document.querySelector("footer");
       if (footer) {
-        footer.style.display = '';
+        footer.style.display = "";
       }
     };
   }, [showSuccess]);
