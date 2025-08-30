@@ -1,4 +1,4 @@
-import { getOrderById, updateOrderStatus, updatePaymentStatus } from '@/lib/services/supabase-api'
+import { getOrderById, updateOrderStatus, updatePaymentStatus, deleteOrder } from '@/lib/services/supabase-api'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -146,6 +146,58 @@ export async function PATCH(
       {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to update order',
+      },
+      { status: 500 }
+    )
+  }
+}
+
+/**
+ * DELETE /api/orders/[id]
+ * Delete a specific order by ID
+ */
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  try {
+    
+    if (!id) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Order ID is required',
+        },
+        { status: 400 }
+      )
+    }
+
+    // Check if order exists
+    const existingOrder = await getOrderById(id)
+    if (!existingOrder) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Order not found',
+        },
+        { status: 404 }
+      )
+    }
+    
+    // Delete the order
+    await deleteOrder(id)
+    
+    return NextResponse.json({
+      success: true,
+      message: 'Order deleted successfully',
+    })
+  } catch (error) {
+    console.error('Error in DELETE /api/orders/[id]:', error)
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to delete order',
       },
       { status: 500 }
     )

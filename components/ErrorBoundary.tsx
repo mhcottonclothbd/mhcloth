@@ -40,7 +40,7 @@ const getUserFriendlyMessage = (error: Error): string => {
   }
   return 'Something went wrong. Please try again.'
 }
-// import { Button } from '@/components/ui/button' // TODO: Create or import proper Button component
+
 
 // Temporary Button component for now
 const Button = ({ children, onClick, variant = 'default', size = 'default', className = '', ...props }: {

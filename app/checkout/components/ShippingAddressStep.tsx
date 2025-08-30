@@ -66,6 +66,7 @@ export default function ShippingAddressStep({
       state: "",
       zipCode: "",
       country: "Bangladesh" as const,
+      locationType: "inside-dhaka" as const,
       ...formData.shipping_address,
       [field.replace("shipping_", "")]: value,
     };

@@ -700,6 +700,43 @@ export function OrderManagement() {
     }
   };
 
+  /**
+   * Bulk delete selected orders
+   */
+  const handleBulkDelete = async () => {
+    if (selectedOrders.length === 0) {
+      alert("Please select orders to delete.");
+      return;
+    }
+    
+    if (!confirm(`Are you sure you want to delete ${selectedOrders.length} order(s)? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/orders/bulk', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids: selectedOrders }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete orders');
+      }
+
+      // Refresh orders after deletion
+      await fetchOrders();
+      setSelectedOrders([]);
+      alert(`Successfully deleted ${selectedOrders.length} order(s).`);
+    } catch (error) {
+      console.error('Bulk delete error:', error);
+      alert("Failed to delete some orders. Please try again.");
+    }
+  };
+
   if (error) {
     return (
       <div className="space-y-6">
@@ -857,7 +894,12 @@ export function OrderManagement() {
                   <Download className="h-4 w-4 mr-2" />
                   Export Selected
                 </Button>
-                <Button variant="destructive" size="sm">
+                <Button 
+                  variant="destructive" 
+                  size="sm"
+                  onClick={handleBulkDelete}
+                  disabled={selectedOrders.length === 0}
+                >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete
                 </Button>

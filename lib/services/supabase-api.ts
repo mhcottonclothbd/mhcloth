@@ -320,6 +320,22 @@ export async function createOrder(orderData: {
       throw new Error('Admin client not available')
     }
 
+    // Handle customer management
+    let customerId: string | undefined
+    if (orderData.customer_phone && orderData.customer_name) {
+      try {
+        const customer = await getOrCreateCustomer(orderData.customer_phone, {
+          name: orderData.customer_name,
+          email: orderData.customer_email,
+          address: orderData.customer_address,
+        })
+        customerId = customer.id
+      } catch (error) {
+        console.error('Error handling customer:', error)
+        // Continue with order creation even if customer handling fails
+      }
+    }
+
     // Generate order number
     const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`
 
@@ -373,6 +389,21 @@ export async function createOrder(orderData: {
       ...order,
       order_items: insertedItems || [],
     }
+
+    // Update customer statistics if customer exists
+    if (customerId) {
+      try {
+        await updateCustomerStats(customerId, {
+          total_amount: orderData.total_amount,
+          status: 'pending',
+          order_date: order.created_at,
+        })
+      } catch (error) {
+        console.error('Error updating customer stats:', error)
+        // Continue even if customer stats update fails
+      }
+    }
+
     return transformOrderFromDB(orderWithItems)
   } catch (error) {
     console.error('Error in createOrder:', error)
@@ -392,6 +423,15 @@ export async function updateOrderStatus(id: string, status: Order['status']): Pr
       throw new Error('Admin client not available')
     }
 
+    // Get the order first to check if status is changing from delivered to something else
+    const existingOrder = await getOrderById(id)
+    if (!existingOrder) {
+      throw new Error('Order not found')
+    }
+
+    const wasDelivered = existingOrder.status === 'delivered'
+    const willBeDelivered = status === 'delivered'
+
     const { data, error } = await supabaseAdmin
       .from('orders')
       .update({ status })
@@ -406,6 +446,36 @@ export async function updateOrderStatus(id: string, status: Order['status']): Pr
     const completeOrder = await getOrderById(id)
     if (!completeOrder) {
       throw new Error('Failed to fetch updated order')
+    }
+
+    // Update customer statistics if status changed to/from delivered
+    if (wasDelivered !== willBeDelivered && existingOrder.customer_phone) {
+      try {
+        // Find customer by phone
+        const { data: customer } = await supabaseAdmin
+          .from('customers')
+          .select('*')
+          .eq('phone', existingOrder.customer_phone)
+          .single()
+
+        if (customer) {
+          // Calculate the adjustment
+          const adjustment = willBeDelivered ? 1 : -1
+          const amountAdjustment = willBeDelivered ? existingOrder.total_amount : -existingOrder.total_amount
+
+          // Update customer stats
+          await supabaseAdmin
+            .from('customers')
+            .update({
+              successful_orders: customer.successful_orders + adjustment,
+              total_spent: customer.total_spent + amountAdjustment,
+            })
+            .eq('id', customer.id)
+        }
+      } catch (error) {
+        console.error('Error updating customer stats after order status change:', error)
+        // Continue even if customer stats update fails
+      }
     }
 
     return completeOrder
@@ -449,6 +519,351 @@ export async function updatePaymentStatus(
     return completeOrder
   } catch (error) {
     console.error('Error in updatePaymentStatus:', error)
+    throw error
+  }
+}
+
+/**
+ * Delete order (Admin only)
+ * @param id - Order ID
+ * @returns Promise<void>
+ */
+export async function deleteOrder(id: string): Promise<void> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    // Get the order first to update customer statistics
+    const existingOrder = await getOrderById(id)
+    if (!existingOrder) {
+      throw new Error('Order not found')
+    }
+
+    // First, delete order items (due to foreign key constraint)
+    const { error: itemsError } = await supabaseAdmin
+      .from('order_items')
+      .delete()
+      .eq('order_id', id)
+
+    if (itemsError) {
+      throw new Error(`Failed to delete order items: ${itemsError.message}`)
+    }
+
+    // Then delete the order
+    const { error: orderError } = await supabaseAdmin
+      .from('orders')
+      .delete()
+      .eq('id', id)
+
+    if (orderError) {
+      throw new Error(`Failed to delete order: ${orderError.message}`)
+    }
+
+    // Update customer statistics if order was delivered
+    if (existingOrder.status === 'delivered' && existingOrder.customer_phone) {
+      try {
+        // Find customer by phone
+        const { data: customer } = await supabaseAdmin
+          .from('customers')
+          .select('*')
+          .eq('phone', existingOrder.customer_phone)
+          .single()
+
+        if (customer) {
+          // Decrease successful orders and total spent
+          await supabaseAdmin
+            .from('customers')
+            .update({
+              total_orders: customer.total_orders - 1,
+              successful_orders: customer.successful_orders - 1,
+              total_spent: customer.total_spent - existingOrder.total_amount,
+            })
+            .eq('id', customer.id)
+        }
+      } catch (error) {
+        console.error('Error updating customer stats after order deletion:', error)
+        // Continue even if customer stats update fails
+      }
+    } else if (existingOrder.customer_phone) {
+      // If order was not delivered, just decrease total orders
+      try {
+        const { data: customer } = await supabaseAdmin
+          .from('customers')
+          .select('*')
+          .eq('phone', existingOrder.customer_phone)
+          .single()
+
+        if (customer) {
+          await supabaseAdmin
+            .from('customers')
+            .update({
+              total_orders: customer.total_orders - 1,
+            })
+            .eq('id', customer.id)
+        }
+      } catch (error) {
+        console.error('Error updating customer stats after order deletion:', error)
+        // Continue even if customer stats update fails
+      }
+    }
+  } catch (error) {
+    console.error('Error in deleteOrder:', error)
+    throw error
+  }
+}
+
+/**
+ * Bulk delete orders (Admin only)
+ * @param ids - Array of order IDs
+ * @returns Promise<void>
+ */
+export async function bulkDeleteOrders(ids: string[]): Promise<void> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    if (ids.length === 0) {
+      return
+    }
+
+    // Delete order items first
+    const { error: itemsError } = await supabaseAdmin
+      .from('order_items')
+      .delete()
+      .in('order_id', ids)
+
+    if (itemsError) {
+      throw new Error(`Failed to delete order items: ${itemsError.message}`)
+    }
+
+    // Then delete orders
+    const { error: ordersError } = await supabaseAdmin
+      .from('orders')
+      .delete()
+      .in('id', ids)
+
+    if (ordersError) {
+      throw new Error(`Failed to delete orders: ${ordersError.message}`)
+    }
+  } catch (error) {
+    console.error('Error in bulkDeleteOrders:', error)
+    throw error
+  }
+}
+
+// ============================================================================
+// CUSTOMER OPERATIONS
+// ============================================================================
+
+/**
+ * Customer interface
+ */
+export interface Customer {
+  id: string
+  phone: string
+  name: string
+  email?: string
+  address?: string
+  total_orders: number
+  successful_orders: number
+  cancelled_orders: number
+  total_spent: number
+  first_order_date?: string
+  last_order_date?: string
+  created_at: string
+  updated_at: string
+}
+
+/**
+ * Get or create customer by phone number
+ * @param phone - Customer phone number
+ * @param customerData - Customer data for creation
+ * @returns Promise<Customer>
+ */
+export async function getOrCreateCustomer(
+  phone: string,
+  customerData: {
+    name: string
+    email?: string
+    address?: string
+  }
+): Promise<Customer> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    // First try to get existing customer
+    const { data: existingCustomer, error: getError } = await supabaseAdmin
+      .from('customers')
+      .select('*')
+      .eq('phone', phone)
+      .single()
+
+    if (existingCustomer) {
+      return existingCustomer
+    }
+
+    // Create new customer if not exists
+    const { data: newCustomer, error: createError } = await supabaseAdmin
+      .from('customers')
+      .insert([
+        {
+          phone,
+          name: customerData.name,
+          email: customerData.email,
+          address: customerData.address,
+        },
+      ])
+      .select()
+      .single()
+
+    if (createError) {
+      throw new Error(`Failed to create customer: ${createError.message}`)
+    }
+
+    return newCustomer
+  } catch (error) {
+    console.error('Error in getOrCreateCustomer:', error)
+    throw error
+  }
+}
+
+/**
+ * Update customer statistics after order
+ * @param customerId - Customer ID
+ * @param orderData - Order data for statistics update
+ * @returns Promise<void>
+ */
+export async function updateCustomerStats(
+  customerId: string,
+  orderData: {
+    total_amount: number
+    status: string
+    order_date: string
+  }
+): Promise<void> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    // Get current customer data
+    const { data: customer, error: getError } = await supabaseAdmin
+      .from('customers')
+      .select('*')
+      .eq('id', customerId)
+      .single()
+
+    if (getError) {
+      throw new Error(`Failed to get customer: ${getError.message}`)
+    }
+
+    // Calculate new statistics
+    const newTotalOrders = customer.total_orders + 1
+    const newSuccessfulOrders = customer.successful_orders + (orderData.status === 'delivered' ? 1 : 0)
+    const newCancelledOrders = customer.cancelled_orders + (orderData.status === 'cancelled' ? 1 : 0)
+    const newTotalSpent = customer.total_spent + (orderData.status === 'delivered' ? orderData.total_amount : 0)
+    const newFirstOrderDate = customer.first_order_date || orderData.order_date
+    const newLastOrderDate = orderData.order_date
+
+    // Update customer
+    const { error: updateError } = await supabaseAdmin
+      .from('customers')
+      .update({
+        total_orders: newTotalOrders,
+        successful_orders: newSuccessfulOrders,
+        cancelled_orders: newCancelledOrders,
+        total_spent: newTotalSpent,
+        first_order_date: newFirstOrderDate,
+        last_order_date: newLastOrderDate,
+      })
+      .eq('id', customerId)
+
+    if (updateError) {
+      throw new Error(`Failed to update customer stats: ${updateError.message}`)
+    }
+  } catch (error) {
+    console.error('Error in updateCustomerStats:', error)
+    throw error
+  }
+}
+
+/**
+ * Get all customers with optional filtering
+ * @param filters - Optional filters
+ * @returns Promise<Customer[]>
+ */
+export async function getCustomers(filters?: {
+  search?: string
+  limit?: number
+  offset?: number
+}): Promise<Customer[]> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    let query = supabaseAdmin.from('customers').select('*')
+
+    // Apply search filter
+    if (filters?.search) {
+      query = query.or(`name.ilike.%${filters.search}%,phone.ilike.%${filters.search}%,email.ilike.%${filters.search}%`)
+    }
+
+    // Apply pagination
+    if (filters?.limit) {
+      query = query.limit(filters.limit)
+    }
+    if (filters?.offset) {
+      query = query.range(filters.offset, (filters.offset + (filters.limit || 10)) - 1)
+    }
+
+    // Order by last order date (most recent first)
+    query = query.order('last_order_date', { ascending: false })
+
+    const { data, error } = await query
+
+    if (error) {
+      throw new Error(`Failed to fetch customers: ${error.message}`)
+    }
+
+    return data || []
+  } catch (error) {
+    console.error('Error in getCustomers:', error)
+    throw error
+  }
+}
+
+/**
+ * Get customer by ID
+ * @param id - Customer ID
+ * @returns Promise<Customer | null>
+ */
+export async function getCustomerById(id: string): Promise<Customer | null> {
+  try {
+    if (!supabaseAdmin) {
+      throw new Error('Admin client not available')
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('customers')
+      .select('*')
+      .eq('id', id)
+      .single()
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null // Customer not found
+      }
+      throw new Error(`Failed to fetch customer: ${error.message}`)
+    }
+
+    return data
+  } catch (error) {
+    console.error('Error in getCustomerById:', error)
     throw error
   }
 }

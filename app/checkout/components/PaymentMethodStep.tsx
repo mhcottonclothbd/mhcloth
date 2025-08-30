@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { AlertCircle, ArrowLeft, Banknote, Clock, Shield } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle, CreditCard } from "lucide-react";
 import { CheckoutFormData } from "./CheckoutForm";
 
 interface PaymentMethodStepProps {
@@ -22,17 +21,7 @@ export default function PaymentMethodStep({
   isSubmitting,
   submitError,
 }: PaymentMethodStepProps) {
-  const [selectedMethod, setSelectedMethod] = useState<"cash_on_delivery">(
-    (formData.payment_method as "cash_on_delivery") || "cash_on_delivery"
-  );
-
-  const handlePaymentMethodChange = (method: "cash_on_delivery") => {
-    setSelectedMethod(method);
-    updateFormData({ payment_method: method });
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     onNext();
   };
 
@@ -41,203 +30,107 @@ export default function PaymentMethodStep({
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8"
+      className="space-y-6"
     >
-      <div className="mb-8">
+      {/* Header */}
+      <div className="text-center">
         <h2 className="text-2xl font-bold text-gray-900 mb-2">
           Payment Method
         </h2>
         <p className="text-gray-600">
-          Choose your preferred payment method to complete your order.
+          Choose how you'd like to pay for your order
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Payment Methods */}
-        <div className="space-y-4">
-          {/* Cash on Delivery */}
-          <motion.div
-            className={`
-              relative border-2 rounded-xl p-6 cursor-pointer transition-all duration-200
-              ${
-                selectedMethod === "cash_on_delivery"
-                  ? "border-black bg-gray-50"
-                  : "border-gray-300 hover:border-gray-400"
-              }
-            `}
-            onClick={() => handlePaymentMethodChange("cash_on_delivery")}
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-          >
-            <div className="flex items-start space-x-4">
-              <div className="flex-shrink-0">
-                <div
-                  className={`
-                  w-6 h-6 rounded-full border-2 flex items-center justify-center
-                  ${
-                    selectedMethod === "cash_on_delivery"
-                      ? "border-black bg-black"
-                      : "border-gray-300"
-                  }
-                `}
-                >
-                  {selectedMethod === "cash_on_delivery" && (
-                    <div className="w-2 h-2 bg-white rounded-full"></div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex-1">
-                <div className="flex items-center space-x-3 mb-2">
-                  <Banknote className="w-6 h-6 text-gray-700" />
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    Cash on Delivery
-                  </h3>
-                  <span className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
-                    Recommended
-                  </span>
-                </div>
-
-                <p className="text-gray-600 mb-4">
-                  Pay with cash when your order is delivered to your doorstep.
-                  No advance payment required.
-                </p>
-
-                <div className="space-y-2 text-sm text-gray-600">
-                  <div className="flex items-center space-x-2">
-                    <Shield className="w-4 h-4 text-green-600" />
-                    <span>100% secure - No card details required</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Clock className="w-4 h-4 text-blue-600" />
-                    <span>Pay only when you receive your order</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Banknote className="w-4 h-4 text-gray-600" />
-                    <span>Exact change recommended</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Online payment removed */}
-        </div>
-
-        {/* Cash on Delivery Instructions */}
-        {selectedMethod === "cash_on_delivery" && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="bg-yellow-50 border border-yellow-200 rounded-xl p-6"
-          >
-            <div className="flex items-start space-x-3">
-              <AlertCircle className="w-6 h-6 text-yellow-600 flex-shrink-0" />
-              <div>
-                <h4 className="text-lg font-semibold text-yellow-900 mb-2">
-                  Cash on Delivery Instructions
-                </h4>
-                <ul className="space-y-2 text-sm text-yellow-800">
-                  <li className="flex items-start space-x-2">
-                    <span className="text-yellow-600 mt-1">•</span>
-                    <span>
-                      Please keep the exact amount ready for smooth delivery
-                    </span>
-                  </li>
-                  <li className="flex items-start space-x-2">
-                    <span className="text-yellow-600 mt-1">•</span>
-                    <span>
-                      Delivery personnel will provide a receipt upon payment
-                    </span>
-                  </li>
-                  <li className="flex items-start space-x-2">
-                    <span className="text-yellow-600 mt-1">•</span>
-                    <span>
-                      You can inspect your order before making the payment
-                    </span>
-                  </li>
-                  <li className="flex items-start space-x-2">
-                    <span className="text-yellow-600 mt-1">•</span>
-                    <span>
-                      Orders can be refused if damaged or not as described
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Error Message */}
-        {submitError && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-red-50 border border-red-200 rounded-xl p-4"
-          >
-            <div className="flex items-center space-x-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
-              <div>
-                <h4 className="text-red-900 font-medium">
-                  Order Submission Failed
-                </h4>
-                <p className="text-red-700 text-sm mt-1">{submitError}</p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Security Notice */}
-        <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
-          <div className="flex items-center space-x-3 mb-3">
-            <Shield className="w-6 h-6 text-gray-600" />
-            <h4 className="font-semibold text-gray-900">Secure Checkout</h4>
+      {/* Cash on Delivery Only */}
+      <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+        <div className="flex items-center space-x-4">
+          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+            <CreditCard className="w-6 h-6 text-green-600" />
           </div>
-          <p className="text-sm text-gray-600">
-            Your personal information is protected with SSL encryption. We never
-            store your payment details and all transactions are processed
-            securely.
-          </p>
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-green-900">
+              Cash on Delivery (COD)
+            </h3>
+            <p className="text-green-700">
+              Pay with cash when your order is delivered
+            </p>
+          </div>
+          <CheckCircle className="w-6 h-6 text-green-600" />
         </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex justify-between pt-6">
-          <motion.button
-            type="button"
-            onClick={onPrev}
-            disabled={isSubmitting}
-            className="inline-flex items-center space-x-2 border border-gray-300 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
-            whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span>Back</span>
-          </motion.button>
-
-          <motion.button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center space-x-2 bg-black text-white px-8 py-4 rounded-xl font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
-            whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
-          >
-            {isSubmitting ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                <span>Placing Order...</span>
-              </>
-            ) : (
-              <>
-                <Banknote className="w-5 h-5" />
-                <span>Place Order</span>
-              </>
-            )}
-          </motion.button>
+        <div className="mt-4 p-4 bg-white rounded-lg border border-green-200">
+          <h4 className="font-medium text-green-900 mb-2">What to expect:</h4>
+          <ul className="text-sm text-green-800 space-y-1">
+            <li>• No upfront payment required</li>
+            <li>• Pay with cash upon delivery</li>
+            <li>• Secure and convenient</li>
+            <li>• No additional fees</li>
+          </ul>
         </div>
-      </form>
+      </div>
+
+      {/* Order Summary */}
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          Order Summary
+        </h3>
+        <div className="space-y-3 text-sm text-gray-700">
+          <div className="flex justify-between">
+            <span>Payment Method:</span>
+            <span className="font-medium text-green-600">Cash on Delivery</span>
+          </div>
+          <div className="flex justify-between">
+            <span>VAT:</span>
+            <span className="font-medium">0%</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Processing Fee:</span>
+            <span className="font-medium">0 ৳</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Error Display */}
+      {submitError && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-red-50 border border-red-200 rounded-xl p-4"
+        >
+          <p className="text-red-600 text-sm">{submitError}</p>
+        </motion.div>
+      )}
+
+      {/* Navigation Buttons */}
+      <div className="flex space-x-4 pt-6">
+        <button
+          onClick={onPrev}
+          className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition-colors"
+        >
+          Previous
+        </button>
+        <button
+          onClick={handleSubmit}
+          disabled={isSubmitting}
+          className="flex-1 px-6 py-3 bg-green-600 text-white rounded-xl font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {isSubmitting ? (
+            <div className="flex items-center justify-center space-x-2">
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <span>Processing...</span>
+            </div>
+          ) : (
+            "Place Order"
+          )}
+        </button>
+      </div>
+
+      {/* Additional Information */}
+      <div className="text-center text-sm text-gray-500">
+        <p>By placing your order, you agree to our terms and conditions.</p>
+        <p className="mt-1">Your order will be processed once confirmed.</p>
+      </div>
     </motion.div>
   );
 }

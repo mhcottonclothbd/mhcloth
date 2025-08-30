@@ -1,30 +1,22 @@
 "use client";
 
+import SimplifiedShippingAddress from "@/components/SimplifiedShippingAddress";
 import { useCart } from "@/lib/cart-context";
-import { AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import CheckoutProgress from "./CheckoutProgress";
-import CheckoutSummary from "./CheckoutSummary";
 import CustomerInfoStep from "./CustomerInfoStep";
-import OrderConfirmation from "./OrderConfirmation";
 import OrderReviewStep from "./OrderReviewStep";
 import PaymentMethodStep from "./PaymentMethodStep";
-import ShippingAddressStep from "./ShippingAddressStep";
 
-// Validation schemas matching API requirements
 export const customerInfoSchema = z.object({
-  customer_name: z
-    .string()
-    .min(1, "Full name is required")
-    .max(100, "Name too long"),
-  customer_phone: z
-    .string()
-    .min(10, "Phone number must be at least 10 digits")
-    .regex(/^[\+]?[\d\s\-\(\)]+$/, "Invalid phone number format"),
+  customer_name: z.string().min(2, "Name must be at least 2 characters"),
+  customer_phone: z.string().min(11, "Phone number must be at least 11 digits"),
   customer_email: z
-    .union([z.string().email("Invalid email address"), z.literal("")])
+    .string()
+    .email("Invalid email address")
+    .or(z.literal(""))
     .optional(),
 });
 
@@ -34,10 +26,11 @@ export const shippingAddressSchema = z.object({
   state: z.string().min(1, "Division is required"),
   zipCode: z.string().optional(),
   country: z.literal("Bangladesh"),
+  locationType: z.enum(["inside-dhaka", "outside-dhaka"]),
 });
 
 export const paymentMethodSchema = z.object({
-  payment_method: z.enum(["cash_on_delivery"]),
+  payment_method: z.literal("cash_on_delivery"),
 });
 
 export interface CheckoutFormData {
@@ -50,6 +43,7 @@ export interface CheckoutFormData {
     state: string;
     zipCode?: string;
     country: "Bangladesh";
+    locationType: "inside-dhaka" | "outside-dhaka";
   };
   billing_address: {
     address: string;
@@ -57,6 +51,7 @@ export interface CheckoutFormData {
     state: string;
     zipCode?: string;
     country: "Bangladesh";
+    locationType: "inside-dhaka" | "outside-dhaka";
   };
   payment_method: "cash_on_delivery";
 }
@@ -65,8 +60,7 @@ const steps = [
   { id: 1, name: "Customer Information", description: "Your details" },
   { id: 2, name: "Shipping Address", description: "Where to deliver" },
   { id: 3, name: "Order Review", description: "Review your order" },
-  { id: 4, name: "Payment Method", description: "How to pay" },
-  { id: 5, name: "Confirmation", description: "Order complete" },
+  { id: 4, name: "Payment Method", description: "Cash on Delivery" },
 ];
 
 export default function CheckoutForm() {
@@ -76,6 +70,63 @@ export default function CheckoutForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [finalTotal, setFinalTotal] = useState<number>(0);
+
+  // Auto-address fillup functionality
+  const loadSavedUserDetails = () => {
+    try {
+      if (typeof window !== "undefined") {
+        const savedDetails = localStorage.getItem("mhcloth-user-details");
+        if (savedDetails) {
+          const parsed = JSON.parse(savedDetails);
+          if (parsed && typeof parsed === "object") {
+            setFormData((prev) => ({
+              ...prev,
+              customer_name: parsed.customer_name || "",
+              customer_phone: parsed.customer_phone || "",
+              customer_email: parsed.customer_email || "",
+              shipping_address: {
+                ...prev.shipping_address!,
+                address: parsed.shipping_address?.address || "",
+                city: parsed.shipping_address?.city || "",
+                state: parsed.shipping_address?.state || "",
+                zipCode: parsed.shipping_address?.zipCode || "",
+                country: "Bangladesh" as const,
+                locationType:
+                  parsed.shipping_address?.locationType ||
+                  ("inside-dhaka" as const),
+              },
+            }));
+          }
+        }
+      }
+    } catch (error) {
+      console.warn("Failed to load saved user details:", error);
+    }
+  };
+
+  const saveUserDetails = () => {
+    try {
+      if (
+        typeof window !== "undefined" &&
+        formData.customer_name &&
+        formData.customer_phone
+      ) {
+        const detailsToSave = {
+          customer_name: formData.customer_name,
+          customer_phone: formData.customer_phone,
+          customer_email: formData.customer_email || "",
+          shipping_address: formData.shipping_address,
+        };
+        localStorage.setItem(
+          "mhcloth-user-details",
+          JSON.stringify(detailsToSave)
+        );
+      }
+    } catch (error) {
+      console.warn("Failed to save user details:", error);
+    }
+  };
 
   // Form data state
   const [formData, setFormData] = useState<Partial<CheckoutFormData>>({
@@ -85,6 +136,7 @@ export default function CheckoutForm() {
       state: "",
       zipCode: "",
       country: "Bangladesh",
+      locationType: "inside-dhaka",
     },
     billing_address: {
       address: "",
@@ -92,6 +144,7 @@ export default function CheckoutForm() {
       state: "",
       zipCode: "",
       country: "Bangladesh",
+      locationType: "inside-dhaka",
     },
     payment_method: "cash_on_delivery",
   });
@@ -116,6 +169,11 @@ export default function CheckoutForm() {
     }
   }, []);
 
+  // Load saved user details from localStorage for auto-fillup
+  useEffect(() => {
+    loadSavedUserDetails();
+  }, []);
+
   // Save form data to sessionStorage
   useEffect(() => {
     if (Object.keys(formData).length > 2) {
@@ -128,52 +186,31 @@ export default function CheckoutForm() {
     setFormData((prev) => ({ ...prev, ...data }));
   };
 
-  const nextStep = () => {
-    if (currentStep < 5) {
-      const next = currentStep + 1;
-      // Meta Pixel: InitiateCheckout when moving into review step
-      if (next === 3) {
-        try {
-          (window as any)?.fbq?.("track", "InitiateCheckout", {
-            value: getTotalPrice(),
-            currency: "BDT",
-          });
-        } catch {}
-      }
-      setCurrentStep(next);
+  const handleNext = () => {
+    if (currentStep < steps.length) {
+      setCurrentStep(currentStep + 1);
     }
   };
 
-  const prevStep = () => {
+  const handlePrev = () => {
     if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
+      setCurrentStep(currentStep - 1);
     }
   };
 
-  const handleSubmitOrder = async () => {
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
     try {
-      setIsSubmitting(true);
-      setSubmitError(null);
-
-      // Prepare order data to match API schema (customer_address string, items with size/color)
-      const address = formData.shipping_address;
-      const customer_address = address
-        ? [
-            address.address,
-            [address.city, address.state].filter(Boolean).join(", "),
-            address.zipCode,
-            address.country,
-          ]
-            .filter(Boolean)
-            .join(" | ")
-        : "";
-
+      // Prepare order data
       const orderData = {
         customer_name: formData.customer_name!,
-        customer_phone: formData.customer_phone!,
         customer_email: formData.customer_email || "",
-        customer_address,
-        payment_method: formData.payment_method!,
+        customer_phone: formData.customer_phone!,
+        customer_address: `${formData.shipping_address?.address}, ${formData.shipping_address?.city}, ${formData.shipping_address?.state}, ${formData.shipping_address?.country}`,
+        total_amount: total,
+        payment_method: "cash_on_delivery" as const,
         items: items.map((item) => ({
           product_id: item.product.id,
           quantity: item.quantity,
@@ -181,11 +218,9 @@ export default function CheckoutForm() {
           size: item.selectedSize,
           color: item.selectedColor,
         })),
-        total_amount: getTotalPrice(),
       };
 
-      console.log("Submitting order:", orderData);
-
+      // Create order in Supabase
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: {
@@ -194,142 +229,267 @@ export default function CheckoutForm() {
         body: JSON.stringify(orderData),
       });
 
-      const result = await response.json();
-
       if (!response.ok) {
-        const details = Array.isArray(result?.details)
-          ? `: ${result.details.map((d: any) => d.message).join(", ")}`
-          : "";
-        throw new Error((result.error || "Failed to create order") + details);
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to create order");
       }
 
-      // Order created successfully
-      const order = result?.data || result;
-      setOrderNumber(
-        order.order_number || order.orderNumber || order.id || null
-      );
-      // Meta Pixel Purchase event
-      try {
-        (window as any)?.fbq?.("track", "Purchase", {
-          value: order.total_amount,
-          currency: "BDT",
-        });
-      } catch {}
+      const result = await response.json();
+      console.log("Order creation result:", result); // Debug log
+      setOrderNumber(result.data.orderNumber);
+
+      // Store the total amount before clearing cart
+      console.log("Cart total before clearing:", {
+        subtotal: getTotalPrice(),
+        deliveryCharge: getDeliveryCharge(),
+        total,
+      });
+      setFinalTotal(total);
+
+      // Save user details for future auto-fillup
+      saveUserDetails();
+
+      // Clear cart
       clearCart();
+
+      // Clear saved form data
       sessionStorage.removeItem("checkout-form-data");
+
+      // Move to success step
       setCurrentStep(5);
     } catch (error) {
-      console.error("Order submission failed:", error);
+      console.error("Order creation error:", error);
       setSubmitError(
-        error instanceof Error ? error.message : "Failed to submit order"
+        error instanceof Error
+          ? error.message
+          : "Failed to place order. Please try again."
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-black"></div>
-      </div>
-    );
-  }
+  const subtotal = getTotalPrice();
 
-  if (items.length === 0 && currentStep < 5) {
+  // Calculate delivery charge based on location
+  const getDeliveryCharge = () => {
+    if (!formData.shipping_address?.locationType) return 0;
+    return formData.shipping_address.locationType === "inside-dhaka" ? 60 : 100;
+  };
+
+  const deliveryCharge = getDeliveryCharge();
+  const total = subtotal + deliveryCharge;
+
+  if (currentStep === 5) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Your cart is empty
-          </h2>
-          <p className="text-gray-600 mb-6">
-            Add some items to your cart before checking out.
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white rounded-2xl shadow-xl p-8"
+        >
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg
+              className="w-8 h-8 text-green-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </div>
+
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+            Order Placed Successfully!
+          </h1>
+
+          <p className="text-lg text-gray-600 mb-6">
+            Thank you for your order. We'll start processing it right away.
           </p>
-          <button
-            onClick={() => router.push("/shop")}
-            className="bg-black text-white px-8 py-3 rounded-xl hover:bg-gray-800 transition-colors"
-          >
-            Continue Shopping
-          </button>
-        </div>
+
+          <div className="bg-gray-50 rounded-xl p-6 mb-8">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              Order Details
+            </h2>
+            <div className="space-y-2 text-sm text-gray-700">
+              <div className="flex justify-between">
+                <span>Order Number:</span>
+                <span className="font-medium">
+                  {orderNumber || "Generating..."}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Customer:</span>
+                <span className="font-medium">{formData.customer_name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Phone:</span>
+                <span className="font-medium">{formData.customer_phone}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Delivery Location:</span>
+                <span className="font-medium">
+                  {formData.shipping_address?.locationType === "inside-dhaka"
+                    ? "Inside Dhaka"
+                    : "Outside Dhaka"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Total Amount:</span>
+                <span className="font-medium text-blue-600">
+                  ৳{finalTotal.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <button
+              onClick={() => router.push("/")}
+              className="w-full bg-blue-600 text-white py-3 px-6 rounded-xl font-medium hover:bg-blue-700 transition-colors"
+            >
+              Continue Shopping
+            </button>
+            <button
+              onClick={() => router.push("/account")}
+              className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+            >
+              View Orders
+            </button>
+          </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Checkout</h1>
-        <p className="text-gray-600">Complete your order in just a few steps</p>
-      </div>
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-4xl mx-auto px-4">
+        {/* Auto-fillup indicator */}
+        {formData.customer_name && formData.customer_phone && (
+          <div className="mb-6 text-center">
+            <div className="inline-flex items-center space-x-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full text-sm">
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+              <span>
+                Your details have been auto-filled from previous orders
+              </span>
+            </div>
+          </div>
+        )}
 
-      {/* Progress Indicator */}
-      <CheckoutProgress steps={steps} currentStep={currentStep} />
+        {/* Progress Steps */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between">
+            {steps.map((step, index) => (
+              <div key={step.id} className="flex items-center">
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
+                    currentStep >= step.id
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-200 text-gray-500"
+                  }`}
+                >
+                  {currentStep > step.id ? (
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                  ) : (
+                    step.id
+                  )}
+                </div>
+                {index < steps.length - 1 && (
+                  <div
+                    className={`w-16 h-1 mx-2 ${
+                      currentStep > step.id ? "bg-blue-600" : "bg-gray-200"
+                    }`}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-between mt-2">
+            {steps.map((step) => (
+              <div key={step.id} className="text-center">
+                <div className="text-sm font-medium text-gray-900">
+                  {step.name}
+                </div>
+                <div className="text-xs text-gray-500">{step.description}</div>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Content */}
-        <div className="lg:col-span-2">
-          <AnimatePresence mode="wait">
+        {/* Form Steps */}
+        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div className="p-8">
             {currentStep === 1 && (
               <CustomerInfoStep
-                key="customer-info"
                 formData={formData}
                 updateFormData={updateFormData}
-                onNext={nextStep}
+                onNext={handleNext}
               />
             )}
+
             {currentStep === 2 && (
-              <ShippingAddressStep
-                key="shipping-address"
-                formData={formData}
+              <SimplifiedShippingAddress
+                formData={formData.shipping_address!}
                 updateFormData={updateFormData}
-                onNext={nextStep}
-                onPrev={prevStep}
+                subtotal={subtotal}
+                onNext={handleNext}
               />
             )}
+
             {currentStep === 3 && (
               <OrderReviewStep
-                key="order-review"
                 formData={formData}
-                updateFormData={updateFormData}
                 items={items}
-                onNext={nextStep}
-                onPrev={prevStep}
+                subtotal={subtotal}
+                deliveryCharge={deliveryCharge}
+                total={total}
+                onNext={handleNext}
+                onPrev={handlePrev}
               />
             )}
+
             {currentStep === 4 && (
               <PaymentMethodStep
-                key="payment-method"
                 formData={formData}
                 updateFormData={updateFormData}
-                onNext={handleSubmitOrder}
-                onPrev={prevStep}
+                onNext={handleSubmit}
+                onPrev={handlePrev}
                 isSubmitting={isSubmitting}
                 submitError={submitError}
               />
             )}
-            {currentStep === 5 && (
-              <OrderConfirmation
-                key="confirmation"
-                orderNumber={orderNumber}
-                formData={formData}
-              />
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Order Summary Sidebar */}
-        {currentStep < 5 && (
-          <div className="lg:col-span-1">
-            <CheckoutSummary
-              items={items}
-              total={getTotalPrice()}
-              step={currentStep}
-            />
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
