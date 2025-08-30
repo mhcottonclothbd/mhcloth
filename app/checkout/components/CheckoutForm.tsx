@@ -149,12 +149,25 @@ export default function CheckoutForm() {
     payment_method: "cash_on_delivery",
   });
 
-  // Redirect if cart is empty
+  // Redirect if cart is empty (but not after order completion or success step)
   useEffect(() => {
-    if (!isLoading && items.length === 0 && currentStep < 5) {
-      router.push("/cart");
+    // Prevent infinite redirect loop
+    if (
+      !isLoading &&
+      items.length === 0 &&
+      currentStep < 5 &&
+      !orderNumber &&
+      currentStep !== 5 &&
+      !isSubmitting
+    ) {
+      // Add a small delay to prevent rapid redirects
+      const timeoutId = setTimeout(() => {
+        router.push("/cart");
+      }, 100);
+
+      return () => clearTimeout(timeoutId);
     }
-  }, [items.length, isLoading, currentStep, router]);
+  }, [items.length, isLoading, currentStep, router, orderNumber, isSubmitting]);
 
   // Load form data from sessionStorage
   useEffect(() => {
@@ -180,7 +193,22 @@ export default function CheckoutForm() {
       // Only save if we have meaningful data
       sessionStorage.setItem("checkout-form-data", JSON.stringify(formData));
     }
-  }, [formData]);
+  }, [
+    formData.customer_name,
+    formData.customer_phone,
+    formData.customer_email,
+    formData.shipping_address?.address,
+    formData.shipping_address?.city,
+    formData.shipping_address?.state,
+    formData.shipping_address?.zipCode,
+    formData.shipping_address?.locationType,
+    formData.billing_address?.address,
+    formData.billing_address?.city,
+    formData.billing_address?.state,
+    formData.billing_address?.zipCode,
+    formData.billing_address?.locationType,
+    formData.payment_method,
+  ]);
 
   const updateFormData = (data: Partial<CheckoutFormData>) => {
     setFormData((prev) => ({ ...prev, ...data }));

@@ -178,10 +178,16 @@ export default function SinglePageCheckout() {
   };
 
   useEffect(() => {
-    if (!isLoading && items.length === 0 && !showSuccess) {
-      router.push("/cart");
+    // Prevent infinite redirect loop
+    if (!isLoading && items.length === 0 && !showSuccess && !orderNumber && !isSubmitting) {
+      // Add a small delay to prevent rapid redirects
+      const timeoutId = setTimeout(() => {
+        router.push("/cart");
+      }, 100);
+      
+      return () => clearTimeout(timeoutId);
     }
-  }, [items.length, isLoading, showSuccess, router]);
+  }, [items.length, isLoading, showSuccess, router, orderNumber, isSubmitting]);
 
   // Load saved user details when component mounts
   useEffect(() => {
